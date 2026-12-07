@@ -1,9 +1,38 @@
 # NeoUtils
 
-Optional Windows utilities for NEO Scavenger Extended 7.4.7.
+NeoUtils is a Windows utility pack for **NEO Scavenger Extended 7.4.7**. Pick the crafting, inventory, and save features you want. The in-game **Mods & Updates** panel shows your active mods, checks GitHub for releases, and can apply official NeoUtils engine updates after you quit if you opt in.
 
-Choose Crafting, Inventory, and Save Tools in the installer. The in-game
-Mods & Updates panel can check GitHub for new releases.
+[Download the latest Windows release](https://github.com/SeirVed/NeoUtils/releases/latest)
 
-Downloads and installation instructions are on the Releases page. The
-release packages do not contain the game or saves.
+## Quick install
+
+1. Download and extract the Windows ZIP from Releases. Close the game if it is running.
+2. Run `NeoUtils-Setup.exe` and select your original NSE 7.4.7 `NEOScavenger.exe`.
+3. Tick any combination of **Crafting**, **Inventory**, and **Save Tools**, then click **Install**.
+4. Open `NEOScavenger-NeoUtils.exe` from the game folder, or use `NeoUtils-Launcher.exe`.
+
+The download requires an existing supported NSE install. It contains no game files or saves. The installer creates a separate game executable. **Migrate Save to New Version?** optionally copies a save from the same game version and mod order into the NeoUtils save slot. If you already use NeoUtils, keep its executable at the same path and name after upgrading so Flash uses the same save slot.
+
+## Installer checkboxes
+
+| Checkbox | What it adds |
+| --- | --- |
+| **Crafting** | Recipe search, right-click crafting and disassembly, ingredient condition preferences, and batch crafting with energy costs and tool-break protection. |
+| **Inventory** | Right-click sort modes and a split action for separating full-condition items from mixed stacks. |
+| **Save Tools** | **Manage Saves** with duplication and snapshot loading, plus game version and mod registration metadata on new saves and snapshots. |
+
+## Mods & Updates
+
+The panel is available with any checkbox combination. **Check Now** runs the Windows checker in the background. **Check on launch** and **Auto-install after exit** are opt-in. Automatic installation applies to compatible official NeoUtils engine updates. Other mods get status and release links.
+
+NeoUtils reads the active entries in `getmods.php`. To opt in to update checks, a mod author can put a `neoutils-update.json` file in the folder registered there:
+
+```json
+{
+  "name": "Example mod",
+  "version": "1.2.3",
+  "github": "owner/repository"
+}
+```
+
+Use a public GitHub repository with a stable numeric release tag such as `v1.2.4`. A registered mod without metadata still appears in the list.
