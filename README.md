@@ -1,5 +1,7 @@
 # NeoUtils
 
+[Native Linux preview](https://github.com/SeirVed/NeoUtils/releases/tag/native-linux-preview-1) builds both mods into the original Linux projector. Live Linux testing is pending.
+
 [Linux and Steam Deck preview](https://github.com/SeirVed/NeoUtils/releases/tag/linux-preview-1) installs both mods with Python. It uses the Windows NSE 7.4.7 game through Wine or Proton.
 
 [Full A4 reference guide (PDF)](docs/NeoUtils-A4-Reference.pdf)
