@@ -1,0 +1,128 @@
+--- ImgButton.as
++++ ImgButton.as
+@@ -1,6 +1,13 @@
+ package
+ {
+    import flash.display.BitmapData;
++   import flash.display.Sprite;
++   import flash.display.Stage;
++   import flash.events.Event;
++   import flash.events.MouseEvent;
++   import flash.text.TextField;
++   import flash.text.TextFieldAutoSize;
++   import flash.text.TextFormat;
+    import org.flixel.*;
+    
+    public class ImgButton extends FlxButton
+@@ -37,6 +44,8 @@
+       public var nZSort:int;
+       
+       private var m_bCallbackRef:Boolean;
++      private var centerMenu:Sprite;
++      private var centerStage:Stage;
+       
+       public function ImgButton(param1:String, param2:String, param3:String, param4:String, param5:Number = 0, param6:Number = 0, param7:Function = null, param8:Boolean = false, param9:Boolean = false)
+       {
+@@ -65,6 +74,7 @@
+       
+       override public function destroy() : void
+       {
++         this.CloseCenterMenu();
+          this.bmpImgOn = null;
+          this.bmpImgOut = null;
+          this.bmpImgOver = null;
+@@ -115,6 +125,8 @@
+                   {
+                      this.bMouseOver = true;
+                      _loc4_ = false;
++                     if(FlxG.mouse.justReleasedRight() && this.IsMapButton())
++                        this.OpenCenterMenu();
+                      if(FlxG.mouse.justPressed())
+                      {
+                         status = PRESSED;
+@@ -178,6 +190,85 @@
+          }
+       }
+       
++      private function IsMapButton() : Boolean
++      {
++         var play:PlayState = FlxG.state as PlayState;
++         return play != null && (this == play.btnMainMap || this == play.btnMap) && play.sprPlayer != null;
++      }
++
++      private function OpenCenterMenu() : void
++      {
++         this.CloseCenterMenu();
++         this.centerStage = DataHandler.stage;
++         if(this.centerStage == null) return;
++         var caption:TextField = new TextField();
++         caption.embedFonts = true;
++         caption.selectable = false;
++         caption.mouseEnabled = false;
++         caption.autoSize = TextFieldAutoSize.LEFT;
++         caption.defaultTextFormat = new TextFormat(GUIValues.GetString("strBodyFontName"),
++            18,0xece9dc);
++         caption.text = "Center view on Philip";
++         caption.x = 6;
++         caption.y = 1;
++         var wide:Number = caption.width + 12;
++         var tall:Number = caption.height + 3;
++         this.centerMenu = new Sprite();
++         this.centerMenu.buttonMode = true;
++         this.centerMenu.mouseChildren = false;
++         this.centerMenu.graphics.lineStyle(1,0x657069);
++         this.centerMenu.graphics.beginFill(0x242923);
++         this.centerMenu.graphics.drawRect(0,0,wide,tall);
++         this.centerMenu.graphics.endFill();
++         this.centerMenu.addChild(caption);
++         this.centerMenu.x = Math.max(0,Math.min(this.centerStage.mouseX,this.centerStage.stageWidth-wide-1));
++         this.centerMenu.y = Math.max(0,Math.min(this.centerStage.mouseY,this.centerStage.stageHeight-tall-1));
++         this.centerMenu.addEventListener(MouseEvent.MOUSE_DOWN,this.ConsumeCenterPress);
++         this.centerMenu.addEventListener(MouseEvent.MOUSE_UP,this.ActivateCenterMenu);
++         this.centerStage.addEventListener(MouseEvent.MOUSE_DOWN,this.DismissCenterMenu,true);
++         this.centerStage.addEventListener(MouseEvent.RIGHT_MOUSE_DOWN,this.DismissCenterMenu,true);
++         this.centerStage.addEventListener(Event.RESIZE,this.DismissCenterMenu);
++         this.centerStage.addChild(this.centerMenu);
++      }
++
++      private function ConsumeCenterPress(event:MouseEvent) : void
++      {
++         event.stopImmediatePropagation();
++      }
++
++      private function DismissCenterMenu(event:Event) : void
++      {
++         if(event.target != this.centerMenu || event.type != MouseEvent.MOUSE_DOWN) this.CloseCenterMenu();
++      }
++
++      private function ActivateCenterMenu(event:MouseEvent) : void
++      {
++         event.stopImmediatePropagation();
++         this.CloseCenterMenu();
++         var play:PlayState = FlxG.state as PlayState;
++         if(play == null || !this.IsMapButton() || play.sprPlayer.m_sprImage == null) return;
++         if(!play.btnMainMap.on && !play.btnMap.on) play.Mode(PlayState.GAMESTATE_GAMEREADY);
++         play.CenterCamera(play.sprPlayer.m_sprImage);
++      }
++
++      private function CloseCenterMenu() : void
++      {
++         if(this.centerStage != null)
++         {
++            this.centerStage.removeEventListener(MouseEvent.MOUSE_DOWN,this.DismissCenterMenu,true);
++            this.centerStage.removeEventListener(MouseEvent.RIGHT_MOUSE_DOWN,this.DismissCenterMenu,true);
++            this.centerStage.removeEventListener(Event.RESIZE,this.DismissCenterMenu);
++         }
++         if(this.centerMenu != null)
++         {
++            this.centerMenu.removeEventListener(MouseEvent.MOUSE_DOWN,this.ConsumeCenterPress);
++            this.centerMenu.removeEventListener(MouseEvent.MOUSE_UP,this.ActivateCenterMenu);
++            if(this.centerMenu.parent != null) this.centerMenu.parent.removeChild(this.centerMenu);
++         }
++         this.centerStage = null;
++         this.centerMenu = null;
++      }
++
+       override public function set on(param1:Boolean) : void
+       {
+          super.on = param1;
