@@ -1,0 +1,37 @@
+[
+  {
+    "profile": "crafting-inventory-saves",
+    "preserved_original_method_bodies": 3709,
+    "target_decoded_sha256": "870372b731ee50a85b30f2b7eb9bb7237b52ef4597becbcf322793bee7fdfa3f"
+  },
+  {
+    "profile": "inventory-saves",
+    "preserved_original_method_bodies": 3709,
+    "target_decoded_sha256": "2f9de5c5bb05310af98573dc539c5c2f3eee74d30889d6435b829ca6e31f59d6"
+  },
+  {
+    "profile": "crafting-saves",
+    "preserved_original_method_bodies": 3709,
+    "target_decoded_sha256": "9740b702813c3e46316cc8db2ea49375581e48f677f0ac29f89397e7584c5bda"
+  },
+  {
+    "profile": "crafting-inventory",
+    "preserved_original_method_bodies": 3709,
+    "target_decoded_sha256": "dc87488a9f884b3e539b744cd515655888a54a9781072d49bfa9324c391cc8df"
+  },
+  {
+    "profile": "saves",
+    "preserved_original_method_bodies": 3709,
+    "target_decoded_sha256": "1fcbabab1b5907b07a71dc440125eefd70d5c9180cc4a6b789a69f1e0e3636b1"
+  },
+  {
+    "profile": "inventory",
+    "preserved_original_method_bodies": 3709,
+    "target_decoded_sha256": "eb4dce63e5c05b877a803c018ee5e7758196e8a55923ff5afa253e8cc0297278"
+  },
+  {
+    "profile": "crafting",
+    "preserved_original_method_bodies": 3709,
+    "target_decoded_sha256": "204eddab82984922c5f72ea78e6251c24aadc068aeee4f16e62cb697b0d5237b"
+  }
+]

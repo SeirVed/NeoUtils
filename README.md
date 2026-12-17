@@ -14,6 +14,8 @@ NeoUtils is a Windows utility pack for **NEO Scavenger Extended 7.4.7**. Pick th
 
 [Download the latest Windows release](https://github.com/SeirVed/NeoUtils/releases/latest)
 
+NeoUtils v0.2.7 supports the final NSE 7.4.7 Windows engine and the earlier 7.4.7 test engine. The Field Journal requires Crafting, Inventory, and NeoBulk v0.2.1.
+
 ## Quick install
 
 1. Download and extract the Windows ZIP from Releases. Close the game if it is running.
