@@ -1,5 +1,9 @@
 # NeoUtils
 
+[Full feature changelist](CHANGELOG.md)
+
+**Windows 0.2.9** adds English and Español flags above Blue Bottle Games on the title screen. Click a flag before loading your save. Spanish uses the NSE 7.4.7 Spanish text file. Manage Saves and Mods and Updates now hide on submenus. [Changes](CHANGELOG.md)
+
 [Native Linux preview](https://github.com/SeirVed/NeoUtils/releases/tag/native-linux-preview-1) builds both mods into the original Linux projector. Live Linux testing is pending.
 
 [Linux and Steam Deck preview](https://github.com/SeirVed/NeoUtils/releases/tag/linux-preview-1) installs both mods with Python. It uses the Windows NSE 7.4.7 game through Wine or Proton.
@@ -14,7 +18,7 @@ NeoUtils is a Windows utility pack for **NEO Scavenger Extended 7.4.7**. Pick th
 
 [Download the latest Windows release](https://github.com/SeirVed/NeoUtils/releases/latest)
 
-NeoUtils v0.2.7 supports the final NSE 7.4.7 Windows engine and the earlier 7.4.7 test engine. The Field Journal requires Crafting, Inventory, and NeoBulk v0.2.1.
+NeoUtils v0.2.9 supports the final NSE 7.4.7 Windows engine and the earlier 7.4.7 test engine. The Field Journal requires Crafting, Inventory, and NeoBulk v0.2.3.
 
 ## Quick install
 

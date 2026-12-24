@@ -244,7 +244,7 @@ internal static class NeoUtils
             string manifestPath = Path.Combine(root, "neoutils-install.json");
             try
             {
-                new NeoUtilsUpdate.Installation {version = "0.2.7", features = features,
+                new NeoUtilsUpdate.Installation {version = "0.2.9", features = features,
                     sha256 = Hash(result)}.Write(manifestPath);
             }
             catch { File.Delete(destination); throw; }

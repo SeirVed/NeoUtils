@@ -1,5 +1,24 @@
 # Changelog
 
+## NeoUtils v0.2.9 for Windows
+
+### Inventory and save options
+
+- With Inventory enabled and NeoBulk 0.2.3 installed through the combined installer, equip a wooden crate, wooden dresser or work bench in the vehicle slot to access it. Map movement shows 0/0 until you remove it. Removal restores the remaining moves. NPCs cannot equip these three items.
+- With Save Tools, autosave starts off by default. Use Settings to turn it on. Existing saved preferences take priority.
+
+### Language and menu changes
+
+- The flags use NSE's GUI text registry and Spanish XML. NeoUtils and NeoBulk ship their additional translations together. No changes to the stock language files are needed.
+
+### Other changes
+
+- Choose English or Español above the Blue Bottle Games button. The choice follows the local Flash profile. On first launch NeoUtils follows the loaded NSE text. Both choices use the same executable and saves.
+- Manage Saves, Mods and Updates, and the flags hide during Credits, Instructions and Settings. Both management panels still open from the title screen.
+- Inventory adds Sort contents to eligible containers. It sorts the first layer only. A failed fit leaves the layout intact. Dark context menus fit the longest caption up to a width limit.
+- With Crafting and Inventory, recipe examples cycle through valid tools and ingredients. Nearby matches appear in colour. The journal checks stored paper and accepts extra recipe slips in its paper compartment. Recycling a slip into blank paper discards its text, even for a unique recipe.
+- The Windows launcher supports upgrading an unmodified NeoBulk 0.2.2 installation to 0.2.3. Update NeoUtils first and close the game before installing.
+
 ## NeoUtils v0.2.7 for Windows
 
 - Support the final NSE 7.4.7 engine and retain all seven feature combinations for the earlier test engine.
@@ -7,3 +26,10 @@
 - The Field Journal needs Crafting, Inventory, and NeoBulk v0.2.1. Tested on a GOG 1.15 QA copy with final NSE and NeoBulk. The journal opened, displayed the Items page, and recorded a newly inspected glass shard.
 
 Extract the ZIP and run NeoUtils-Setup.exe against the NSE-patched NEOScavenger.exe. The release contains the setup, launcher, and engine patches.
+
+
+
+
+
+
+

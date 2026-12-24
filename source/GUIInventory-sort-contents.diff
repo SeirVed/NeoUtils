@@ -1,0 +1,140 @@
+--- GUIInventory-0.2.7.as
++++ GUIInventory-0.2.8-preview.as
+@@ -1175,6 +1175,11 @@
+                   {
+                      _loc12_.push(this.btnContextCraft);
+                   }
++                  if(this.CanSortContents(this.objContext))
++                  {
++                     this.m_sortContentsButton = this.RecipeContextButton("Sort contents",this.ContextSortContents);
++                     _loc12_.push(this.m_sortContentsButton);
++                  }
+                   this.AddConditionSplit(_loc12_);
+                   this.AddSingletonSplit(_loc12_);
+                   this.AddBulkBagButtons(_loc12_);
+@@ -1214,6 +1219,68 @@
+          this.objLoopFitResult.destroy();
+       }
+       
++      private var m_sortContentsButton:ImgButton;
++
++      private function CanSortContents(container:ItemInstance) : Boolean
++      {
++         if(this.objDragging != null || container == null || container.Ghosted ||
++            container.ItemDefinition.aCapacities.length == 0 || container.vItems.length == 0 ||
++            this.IsKnottedBag(container) || this.IsCardBinder(container) ||
++            this.sprPlayer.m_tilCurrentHex.m_nBarterTile != BarterHex.BARTER_NONE) return false;
++         var slot:GUIInventorySlot = container.Slot;
++         if(slot == null || !(slot.m_bCarried || slot == this.sprPlayer.grpGroundSlot ||
++            slot == this.sprPlayer.grpCampSlot)) return false;
++         for each(var item:ItemInstance in container.vItems)
++            if(item == null || item.Ghosted || item.m_objParentContainer != container ||
++               !isFinite(item.width) || !isFinite(item.height) || item.width <= 0 || item.height <= 0)
++               return false;
++         return true;
++      }
++
++      private function ContextSortContents() : void
++      {
++         var container:ItemInstance = this.objContext;
++         if(!this.CanSortContents(container)) return;
++         try
++         {
++            this.SortImmediateContents(container);
++         }
++         catch(error:Error)
++         {
++            this.sprPlayer.MessageFloaty("Could not sort contents. Original arrangement restored.",false);
++         }
++      }
++
++      private function SortImmediateContents(container:ItemInstance) : void
++      {
++         var order:Vector.<ItemInstance> = container.vItems.concat();
++         var positions:Array = [];
++         for each(var item:ItemInstance in order)
++            positions.push({item:item,x:item.x,y:item.y,ox:item.ptOffset.x,oy:item.ptOffset.y});
++         // A non-null comparator activates the existing sorter's no-stack path
++         // and original-order rollback. Explicitly forbid all transfer outcomes.
++         var forbidden:Vector.<int> = Vector.<int>([GUIFitItemResult.RESULT_CAN_FIT_SUB,
++            GUIFitItemResult.RESULT_CAN_FIT_SWAP,GUIFitItemResult.RESULT_CAN_STACK_PARTIAL,
++            GUIFitItemResult.RESULT_CAN_STACK_FULL,GUIFitItemResult.RESULT_CAN_SOCKET_SWAP]);
++         try
++         {
++            this.ArrangeItemsInCapBox(container,forbidden,true,this.CompareItems);
++         }
++         catch(error:Error)
++         {
++            container.vItems = order;
++            for each(var position:Object in positions)
++            {
++               item = position.item;
++               item.ptOffset.x = position.ox;
++               item.ptOffset.y = position.oy;
++               item.x = position.x;
++               item.y = position.y;
++            }
++            throw error;
++         }
++      }
++
+       private var m_sortSlot:GUIInventorySlot;
+       private var m_sortModes:Dictionary = new Dictionary();
+ 
+@@ -1339,6 +1406,11 @@
+             delete this.m_sortModes[sortButton];
+          }
+          this.m_sortSlot = null;
++         if(this.m_sortContentsButton != null)
++         {
++            this.m_sortContentsButton.destroy();
++            this.m_sortContentsButton = null;
++         }
+          for each(var craftButton:ImgButton in this.m_craftBatchButtons) craftButton.destroy();
+          this.m_craftBatchButtons.length = 0;
+          for each(var bulkButton:ImgButton in this.m_bulkBagButtons) bulkButton.destroy();
+@@ -1893,7 +1965,7 @@
+       private function FieldHexLabel(kind:String) : String
+       {
+          var hex:FlxPoint = this.sprPlayer.m_tilCurrentHex.GetHexCoords();
+-         return kind + " · hex " + hex.x + ", " + hex.y;
++         return kind + " Â· hex " + hex.x + ", " + hex.y;
+       }
+ 
+       private function AddFieldSighting(item:ItemInstance,label:String) : Boolean
+@@ -2032,7 +2104,7 @@
+                this.CardText(paper,entry.name,x,y+4,144,13);
+                continue;
+             }
+-            var label:String = (sources ? "Craft · " : "") + entry.name;
++            var label:String = (sources ? "Craft Â· " : "") + entry.name;
+             var link:Sprite = this.CardButton(paper,label,x,y,144,this.OpenRelatedRecipe);
+             link.rotation = row%2 ? 0.55 : -0.55;
+             this.m_cardRecipeButtons[link] = entry.recipe;
+@@ -6877,7 +6949,7 @@
+             if(this.m_craftBatchPreview < 0) this.m_craftBatchPreview = this.CountStagedCrafts(recipe);
+             var count:int = this.AffordableCrafts(recipe,this.m_craftBatchPreview);
+             label = (count == this.m_craftBatchPreview ? "Craft all" : "Craft max") +
+-               " (" + count + ") Ã‚Â· " + (count * recipe.m_fHours).toFixed(2) + " energy";
++               " (" + count + ") Ãƒâ€šÃ‚Â· " + (count * recipe.m_fHours).toFixed(2) + " energy";
+          }
+          if(this.m_craftEnergyLabel.text != label) this.m_craftEnergyLabel.text = label;
+          this.m_craftEnergyLabel.x = this.btnCraftConfirm.x;
+@@ -6903,7 +6975,7 @@
+ 
+       private function CraftBatchMenuEntry(label:String,count:int,cost:Number,callback:Function) : ImgButton
+       {
+-         return this.RecipeContextButton(label + " (" + count + ") Ã‚Â· " + (count * cost).toFixed(2) +
++         return this.RecipeContextButton(label + " (" + count + ") Ãƒâ€šÃ‚Â· " + (count * cost).toFixed(2) +
+             " energy",callback);
+       }
+ 
+@@ -6969,7 +7041,7 @@
+          {
+             this.TryAutoWriteRecipeSlip();
+             this.UpdateCraftingItems(true,true);
+-            this.sprPlayer.MessageFloaty("Crafted " + completed + " Ã‚Â· " +
++            this.sprPlayer.MessageFloaty("Crafted " + completed + " Ãƒâ€šÃ‚Â· " +
+                (before - this.sprPlayer.m_fMovesLeft).toFixed(2) + " energy used",false);
+          }
+          else if(this.m_batchBreakWarning == null)

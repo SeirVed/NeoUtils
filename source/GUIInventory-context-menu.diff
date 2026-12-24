@@ -1,0 +1,151 @@
+--- GUIInventory-sort-contents.as
++++ GUIInventory-local-main.as
+@@ -1340,6 +1340,70 @@
+          return first < second ? -1 : 1;
+       }
+ 
++      private var m_contextMenuImages:Dictionary = new Dictionary(true);
++
++      private function ContextMenuWidth(buttons:Vector.<ImgButton>) : int
++      {
++         var zoom:int = GUIValues.GetInt("GUIEscMenu.UI.Zoom");
++         var width:int = 64 * zoom;
++         var measure:TextField = new TextField();
++         measure.embedFonts = true;
++         measure.defaultTextFormat = new TextFormat(GUIValues.GetString("strLabelFontName"),GUIValues.GetInt("nLabelFontSize"));
++         measure.wordWrap = false;
++         for each(var button:ImgButton in buttons)
++         {
++            if(button.label == null) continue;
++            measure.text = button.label.text;
++            width = Math.max(width,Math.ceil(measure.textWidth) + 8 * zoom);
++         }
++         return Math.min(width,280 * zoom,GUIValues.GetInt("width") - 20 * zoom);
++      }
++
++      private function ContextMenuImage(width:int,height:int,theme:BitmapData,original:BitmapData = null) : BitmapData
++      {
++         var edge:int = GUIValues.GetInt("GUIEscMenu.UI.Zoom");
++         var image:BitmapData = new BitmapData(width,height,true,theme.getPixel32(theme.width/2,theme.height/2));
++         image.fillRect(new Rectangle(0,0,width,edge),theme.getPixel32(theme.width/2,0));
++         image.fillRect(new Rectangle(0,height-edge,width,edge),theme.getPixel32(theme.width/2,theme.height-1));
++         image.fillRect(new Rectangle(0,0,edge,height),theme.getPixel32(0,theme.height/2));
++         image.fillRect(new Rectangle(width-edge,0,edge,height),theme.getPixel32(theme.width-1,theme.height/2));
++         if(original != null)
++            image.copyPixels(original,new Rectangle(edge,edge,Math.min(original.width,width)-2*edge,Math.min(original.height,height)-2*edge),new Point(edge,edge),null,null,true);
++         return image;
++      }
++
++      private function StyleContextMenuButton(button:ImgButton,width:int) : void
++      {
++         var zoom:int = GUIValues.GetInt("GUIEscMenu.UI.Zoom");
++         var prefix:String = zoom == 2 ? DataHandler.m_strZoomPrefix : "";
++         var normal:BitmapData = DataHandler.GetImage(prefix + "btn_context_blank_up.png");
++         var highlight:BitmapData = DataHandler.GetImage(prefix + "btn_context_blank_on.png");
++         var originals:Array = this.m_contextMenuImages[button];
++         if(originals == null)
++         {
++            originals = [button.bmpImgDown,button.bmpImgOut,button.bmpImgOver,button.bmpImgOn];
++            this.m_contextMenuImages[button] = originals;
++         }
++         var caption:String = button.label == null ? null : button.label.text;
++         var height:int = caption == null ? originals[1].height : normal.height;
++         if(caption != null)
++         {
++            // Construct at the final width: SetWidth can retain the old
++            // narrow caption's wrapped line count in this Flixel build.
++            button.label.destroy();
++            button.label = new FlxText(0,0,width,caption);
++            button.label.setFormat(GUIValues.GetString("strLabelFontName"),GUIValues.GetInt("nLabelFontSize"),GUIValues.GetInt("nBodyFontColor"),"left",GUIValues.GetInt("nBodyFontShadowColor"));
++            button.labelOffset = new FlxPoint(0,zoom);
++            height = Math.max(height,button.label.height + 2*zoom);
++            button.m_strPopUpText = caption;
++         }
++         button.bmpImgDown = this.ContextMenuImage(width,height,highlight,caption == null ? originals[0] : null);
++         button.bmpImgOut = this.ContextMenuImage(width,height,normal,caption == null ? originals[1] : null);
++         button.bmpImgOver = this.ContextMenuImage(width,height,highlight,caption == null ? originals[2] : null);
++         button.bmpImgOn = this.ContextMenuImage(width,height,highlight,caption == null ? originals[3] : null);
++         button.UpdateImage();
++      }
++
+       private function ArrangeButtons(param1:Vector.<ImgButton>) : void
+       {
+          var _loc4_:ImgButton = null;
+@@ -1347,9 +1411,10 @@
+          this.ClearButtons(true);
+          var _loc2_:int = 0;
+          var _loc3_:int = this.ptMouse.y;
+-         var widest:Number = 0;
++         var widest:Number = this.ContextMenuWidth(param1);
+          for each(_loc4_ in param1)
+          {
++            this.StyleContextMenuButton(_loc4_,int(widest));
+             this.AddGUIChild(_loc4_);
+             _loc4_.x = this.ptMouse.x;
+             _loc4_.y = _loc3_;
+@@ -1357,7 +1422,6 @@
+             this.m_vContextButtons.push(_loc4_);
+             widest = Math.max(widest,_loc4_.width);
+          }
+-         _loc3_ += _loc4_.height;
+          this.ptTemp1 = new FlxPoint();
+          _loc5_ = GUIValues.GetPoint("offset",_loc5_);
+          this.ptTemp1.x = _loc5_.x + GUIValues.GetInt("width");
+@@ -1965,7 +2029,7 @@
+       private function FieldHexLabel(kind:String) : String
+       {
+          var hex:FlxPoint = this.sprPlayer.m_tilCurrentHex.GetHexCoords();
+-         return kind + " Â· hex " + hex.x + ", " + hex.y;
++         return kind + " Ã‚Â· hex " + hex.x + ", " + hex.y;
+       }
+ 
+       private function AddFieldSighting(item:ItemInstance,label:String) : Boolean
+@@ -2104,7 +2168,7 @@
+                this.CardText(paper,entry.name,x,y+4,144,13);
+                continue;
+             }
+-            var label:String = (sources ? "Craft Â· " : "") + entry.name;
++            var label:String = (sources ? "Craft Ã‚Â· " : "") + entry.name;
+             var link:Sprite = this.CardButton(paper,label,x,y,144,this.OpenRelatedRecipe);
+             link.rotation = row%2 ? 0.55 : -0.55;
+             this.m_cardRecipeButtons[link] = entry.recipe;
+@@ -3623,10 +3687,10 @@
+       private function RecipeContextButton(label:String, callback:Function) : ImgButton
+       {
+          var zoom:int = GUIValues.GetInt("GUIEscMenu.UI.Zoom");
+-         var width:int = Math.min(280 * zoom,GUIValues.GetInt("width") - 20);
++         var width:int = 64 * zoom;
+          var text:FlxText = new FlxText(0,0,width - 4,label);
+          text.setFormat(GUIValues.GetString("strLabelFontName"),GUIValues.GetInt("nLabelFontSize"),GUIValues.GetInt("nBodyFontColor"),"left",GUIValues.GetInt("nBodyFontShadowColor"));
+-         var bitmap:BitmapData = new BitmapData(width,text.height + 2,true,4281545523);
++         var bitmap:BitmapData = new BitmapData(width,text.height + 2,true,0xff191c1a);
+          var button:ImgButton = new ImgButton("blank.png","blank.png","blank.png","blank.png",0,0,callback,true);
+          button.bmpImgDown = button.bmpImgOn = button.bmpImgOut = button.bmpImgOver = bitmap;
+          button.label = text;
+@@ -6949,7 +7013,7 @@
+             if(this.m_craftBatchPreview < 0) this.m_craftBatchPreview = this.CountStagedCrafts(recipe);
+             var count:int = this.AffordableCrafts(recipe,this.m_craftBatchPreview);
+             label = (count == this.m_craftBatchPreview ? "Craft all" : "Craft max") +
+-               " (" + count + ") Ãƒâ€šÃ‚Â· " + (count * recipe.m_fHours).toFixed(2) + " energy";
++               " (" + count + ") ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· " + (count * recipe.m_fHours).toFixed(2) + " energy";
+          }
+          if(this.m_craftEnergyLabel.text != label) this.m_craftEnergyLabel.text = label;
+          this.m_craftEnergyLabel.x = this.btnCraftConfirm.x;
+@@ -6975,7 +7039,7 @@
+ 
+       private function CraftBatchMenuEntry(label:String,count:int,cost:Number,callback:Function) : ImgButton
+       {
+-         return this.RecipeContextButton(label + " (" + count + ") Ãƒâ€šÃ‚Â· " + (count * cost).toFixed(2) +
++         return this.RecipeContextButton(label + " (" + count + ") ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· " + (count * cost).toFixed(2) +
+             " energy",callback);
+       }
+ 
+@@ -7041,7 +7105,7 @@
+          {
+             this.TryAutoWriteRecipeSlip();
+             this.UpdateCraftingItems(true,true);
+-            this.sprPlayer.MessageFloaty("Crafted " + completed + " Ãƒâ€šÃ‚Â· " +
++            this.sprPlayer.MessageFloaty("Crafted " + completed + " ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· " +
+                (before - this.sprPlayer.m_fMovesLeft).toFixed(2) + " energy used",false);
+          }
+          else if(this.m_batchBreakWarning == null)

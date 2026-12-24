@@ -1,0 +1,149 @@
+--- GUIInventory.as
++++ GUIInventory-discoveries.as
+@@ -1954,6 +1954,9 @@
+          this.m_recipeCard.addEventListener(MouseEvent.MOUSE_WHEEL,this.ScrollRecipeCard);
+          DataHandler.stage.addEventListener(Event.RESIZE,this.DrawRecipeCard);
+          this.ShowCardItem(item.ItemDefinition,0);
++         this.m_cardTimer = new Timer(1700);
++         this.m_cardTimer.addEventListener(TimerEvent.TIMER,this.CycleRecipeCard);
++         this.m_cardTimer.start();
+          this.DrawRecipeCard();
+       }
+ 
+@@ -2499,40 +2502,76 @@
+          this.m_cardReverse = recipe.m_nReverse;
+          this.m_cardItem = null;
+          var inventory:Vector.<ItemInstance> = this.sprPlayer.GetItems(true,true,true,false);
++         var discoveries:Array = this.RecipeCardDiscoveries(this.FieldDiscoveries());
+          for each(var row:Object in this.m_cardRows)
+-         {
+-            var ingredient:Ingredient = DataHandler.GetIngredient(row.id);
+-            row.name = row.caption == null ? ingredient.m_strName : row.caption;
+-            var alternatives:Array = row.alternatives == null ? [row.id] : row.alternatives;
+-            row.items = [];
+-            var found:Object = {};
+-            for each(var carried:ItemInstance in inventory)
+-            {
+-               if(this.RecipeCardAnyMatch(recipe,carried,alternatives) && !found[carried.IDString])
+-               {
+-                  found[carried.IDString] = true;
+-                  row.items.push(carried.ItemDefinition);
+-               }
+-            }
+-            row.missing = row.items.length == 0;
+-            if(row.missing)
+-            {
+-               for each(var def:Item in DataHandler.GetDataSet(DataHandler.m_strBasePrefix).m_dictItems)
+-               {
+-                  if(def == null || def.m_vProperties == null || def.vImageList == null || def.vImageList.length == 0) continue;
+-                  for each(var allowed:int in alternatives)
+-                  {
+-                     if(!recipe.CardDefinitionMatches(def,allowed)) continue;
+-                     row.items.push(def);
+-                     break;
+-                  }
+-               }
+-            }
+-         }
++            this.PopulateRecipeCardRow(recipe,row,inventory,discoveries);
+          for each(var result:Object in recipe.CardResults())
+          {
+             var output:Item = DataHandler.GetItemDef(result.id);
+             if(output != null) this.m_cardRows.push({name:output.strName,count:result.count,items:[output],output:true});
++         }
++      }
++
++      private function RecipeCardDiscoveries(recorded:Object) : Array
++      {
++         var items:Array = [];
++         var definitions:Dictionary = DataHandler.GetDataSet(DataHandler.m_strBasePrefix).m_dictItems;
++         for(var id:String in recorded)
++         {
++            var def:Item = definitions[id] as Item;
++            if(def != null && def.strDesc == recorded[id]) items.push(def);
++         }
++         items.sortOn(["fMonetaryValue","strDesc"],[Array.NUMERIC,Array.CASEINSENSITIVE]);
++         return items;
++      }
++
++      private function RecipeCardDefinitionMatch(recipe:Recipe, def:Item, alternatives:Array) : Boolean
++      {
++         if(def == null || def.vImageList == null || def.vImageList.length == 0) return false;
++         for each(var allowed:int in alternatives)
++            if(recipe.CardDefinitionMatches(def,allowed)) return true;
++         return false;
++      }
++
++      private function PopulateRecipeCardRow(recipe:Recipe, row:Object, inventory:Vector.<ItemInstance>, discoveries:Array) : void
++      {
++         var ingredient:Ingredient = DataHandler.GetIngredient(row.id);
++         row.name = row.caption == null ? ingredient.m_strName : row.caption;
++         var alternatives:Array = row.alternatives == null ? [row.id] : row.alternatives;
++         row.items = [];
++         row.carried = new Dictionary();
++         row.example = false;
++         var found:Dictionary = new Dictionary();
++         for each(var carried:ItemInstance in inventory)
++         {
++            if(carried == null || carried.Ghosted || !this.RecipeCardAnyMatch(recipe,carried,alternatives)) continue;
++            var def:Item = carried.ItemDefinition;
++            if(found[def]) continue;
++            found[def] = true;
++            row.carried[def] = true;
++            row.items.push(def);
++         }
++         for each(def in discoveries)
++         {
++            if(found[def] || !this.RecipeCardDefinitionMatch(recipe,def,alternatives)) continue;
++            found[def] = true;
++            row.items.push(def);
++         }
++         if(row.items.length > 0) return;
++
++         // With no discovered matches, keep one inexpensive valid example.
++         var example:Item = null;
++         for each(var candidate:Item in DataHandler.GetDataSet(DataHandler.m_strBasePrefix).m_dictItems)
++         {
++            if(!this.RecipeCardDefinitionMatch(recipe,candidate,alternatives)) continue;
++            if(example == null || candidate.fMonetaryValue < example.fMonetaryValue ||
++               (candidate.fMonetaryValue == example.fMonetaryValue && candidate.strDesc < example.strDesc))
++               example = candidate;
++         }
++         if(example != null)
++         {
++            row.items.push(example);
++            row.example = true;
+          }
+       }
+ 
+@@ -2589,7 +2628,7 @@
+             this.AdvanceRingPreviews();
+             return;
+          }
+-         if(this.m_cardItem != null) return;
++         if(this.m_cardItem != null || this.m_fieldPage != "" || this.m_cardRecipe == null) return;
+          ++this.m_cardCycle;
+          this.DrawRecipeCard();
+       }
+@@ -2952,7 +2991,8 @@
+             var left:Number = (row.output ? divider+8 : 24) + stride * int(rowIndex / rows);
+             var y:Number = 86 + 64 * (rowIndex % rows);
+             var def:Item = row.items.length == 0 ? null : row.items[this.m_cardCycle % row.items.length];
+-            this.DrawCardItemGrid(body,def,left,y,Boolean(row.missing));
++            var missing:Boolean = !row.output && def != null && !row.carried[def];
++            this.DrawCardItemGrid(body,def,left,y,missing);
+             this.CardText(body,(row.caption != null ? "" : ((row.tool ? "Tool  " : "") + row.count + " x ")) + row.name,left+55,y,stride-69);
+             if(row.output && def != null)
+             {
+@@ -2963,8 +3003,9 @@
+             }
+             if(!row.output && def != null)
+             {
+-               var ingredientLink:Sprite = this.CardButton(body,(row.missing ? "Example: " : "") +
+-                  def.strName,left+55,y+29,stride-69,this.OpenCardItem);
++               var itemName:String = def.strName.indexOf("skill:") == 0 ? def.strName : def.strDesc;
++               var ingredientLink:Sprite = this.CardButton(body,(row.example ? "Example: " : missing ? "Seen: " : "") +
++                  itemName,left+55,y+29,stride-69,this.OpenCardItem);
+                this.m_cardResultButtons[ingredientLink] = def;
+             }
+          }

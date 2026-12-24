@@ -1,0 +1,237 @@
+--- GUIInventory-discoveries.as
++++ GUIInventory-journal-followup.as
+@@ -2227,7 +2227,8 @@
+          var items:Vector.<ItemInstance> = from.vItems.concat();
+          for each(var slip:ItemInstance in items)
+          {
+-            if(slip is ItemRecipeHint && from.RemoveItem(slip,true) == slip)
++            if(slip is ItemRecipeHint && !this.BinderHasRecipe(ring,ItemRecipeHint(slip).m_objRecipe) &&
++               from.RemoveItem(slip,false) == slip)
+                ring.AddItem(slip,new FlxPoint());
+          }
+       }
+@@ -2501,7 +2502,7 @@
+          this.m_cardMoves = recipe.m_fHours;
+          this.m_cardReverse = recipe.m_nReverse;
+          this.m_cardItem = null;
+-         var inventory:Vector.<ItemInstance> = this.sprPlayer.GetItems(true,true,true,false);
++         var inventory:Vector.<ItemInstance> = this.RecipeCardLocalItems();
+          var discoveries:Array = this.RecipeCardDiscoveries(this.FieldDiscoveries());
+          for each(var row:Object in this.m_cardRows)
+             this.PopulateRecipeCardRow(recipe,row,inventory,discoveries);
+@@ -2510,6 +2511,26 @@
+             var output:Item = DataHandler.GetItemDef(result.id);
+             if(output != null) this.m_cardRows.push({name:output.strName,count:result.count,items:[output],output:true});
+          }
++      }
++
++      private function RecipeCardLocalItems() : Vector.<ItemInstance>
++      {
++         var items:Vector.<ItemInstance> = this.sprPlayer.GetItems(true,true,true,false);
++         var ground:ItemInstance = this.sprPlayer.grpGroundSlot.SocketedItem();
++         if(ground != null && this.sprPlayer.m_tilCurrentHex.m_nBarterTile == BarterHex.BARTER_NONE)
++            items = items.concat(ground.GetItems());
++         var camp:ItemInstance = this.sprPlayer.GetCamp();
++         if(camp != null) items = items.concat(camp.GetItems());
++         if(this.grpSkillSlot.SocketedItem() != null) items = items.concat(this.grpSkillSlot.SocketedItem().GetItems());
++         var visible:Vector.<ItemInstance> = new Vector.<ItemInstance>();
++         for each(var item:ItemInstance in items)
++         {
++            if(item == null || item.Ghosted || item.m_objProxy != null || this.IsHiddenBagContent(item)) continue;
++            visible.push(item);
++            for each(var member:ItemInstance in item.m_vStack)
++               if(!member.Ghosted && member.m_objProxy == null) visible.push(member);
++         }
++         return visible;
+       }
+ 
+       private function RecipeCardDiscoveries(recorded:Object) : Array
+@@ -2540,7 +2561,7 @@
+          var alternatives:Array = row.alternatives == null ? [row.id] : row.alternatives;
+          row.items = [];
+          row.carried = new Dictionary();
+-         row.example = false;
++         row.discovered = new Dictionary();
+          var found:Dictionary = new Dictionary();
+          for each(var carried:ItemInstance in inventory)
+          {
+@@ -2555,24 +2576,19 @@
+          {
+             if(found[def] || !this.RecipeCardDefinitionMatch(recipe,def,alternatives)) continue;
+             found[def] = true;
++            row.discovered[def] = true;
+             row.items.push(def);
+          }
+-         if(row.items.length > 0) return;
+-
+-         // With no discovered matches, keep one inexpensive valid example.
+-         var example:Item = null;
++         // Cycle through all compatible definitions, ordered by known and local items first.
++         var other:Array = [];
+          for each(var candidate:Item in DataHandler.GetDataSet(DataHandler.m_strBasePrefix).m_dictItems)
+          {
+-            if(!this.RecipeCardDefinitionMatch(recipe,candidate,alternatives)) continue;
+-            if(example == null || candidate.fMonetaryValue < example.fMonetaryValue ||
+-               (candidate.fMonetaryValue == example.fMonetaryValue && candidate.strDesc < example.strDesc))
+-               example = candidate;
+-         }
+-         if(example != null)
+-         {
+-            row.items.push(example);
+-            row.example = true;
+-         }
++            if(found[candidate] || !this.RecipeCardDefinitionMatch(recipe,candidate,alternatives)) continue;
++            found[candidate] = true;
++            other.push(candidate);
++         }
++         other.sortOn(["fMonetaryValue","strDesc"],[Array.NUMERIC,Array.CASEINSENSITIVE]);
++         row.items = row.items.concat(other);
+       }
+ 
+       private function RecipeCardAnyMatch(recipe:Recipe, item:ItemInstance, alternatives:Array) : Boolean
+@@ -3004,7 +3020,7 @@
+             if(!row.output && def != null)
+             {
+                var itemName:String = def.strName.indexOf("skill:") == 0 ? def.strName : def.strDesc;
+-               var ingredientLink:Sprite = this.CardButton(body,(row.example ? "Example: " : missing ? "Seen: " : "") +
++               var ingredientLink:Sprite = this.CardButton(body,(missing ? (row.discovered[def] ? "Seen: " : "Example: ") : "") +
+                   itemName,left+55,y+29,stride-69,this.OpenCardItem);
+                this.m_cardResultButtons[ingredientLink] = def;
+             }
+@@ -3018,21 +3034,36 @@
+       private var m_openBinder:ItemInstance;
+       private var m_binderNote:String;
+ 
++      private function JournalBlankSlip(book:ItemInstance) : ItemInstance
++      {
++         if(book == null || book.Ghosted || book.strDesc != "Field Journal") return null;
++         var packet:ItemInstance = this.FieldBookAttachment(book,"Paper Packet");
++         var papers:Vector.<ItemInstance> = book.vItems.concat();
++         if(packet != null) papers = papers.concat(packet.vItems);
++         for each(var paper:ItemInstance in papers)
++            if(paper.IDString == "86.10" && !paper.Ghosted) return paper;
++         return null;
++      }
++
+       private function CarriedBlankSlip() : ItemInstance
+       {
++         var paper:ItemInstance = this.JournalBlankSlip(this.m_fieldRootBook);
++         if(paper != null) return paper;
+          for each(var item:ItemInstance in this.sprPlayer.GetItems(true,true,true,false))
+          {
+             if(item.Slot == null || !item.Slot.m_bCarried || item.Ghosted || this.IsHiddenBagContent(item)) continue;
+             if(item.IDString == "86.10") return item;
+-            for each(var member:ItemInstance in item.m_vStack)
+-               if(member.IDString == "86.10" && !member.Ghosted) return member;
++            paper = this.JournalBlankSlip(item);
++            if(paper != null) return paper;
+          }
+          return null;
+       }
+ 
+       private function TakeBlankSlip(paper:ItemInstance) : Boolean
+       {
+-         if(paper == null || paper.Slot == null) return false;
++         if(paper == null) return false;
++         if(paper.Slot == null)
++            return paper.m_objParentContainer != null && paper.m_objParentContainer.RemoveItem(paper,false) == paper;
+          if(paper.bSocketed)
+          {
+             var slot:GUIInventorySlot = paper.Slot;
+@@ -3116,6 +3147,7 @@
+                if(member.IDString == "86.10" && paper == null && !member.Ghosted) paper = member;
+             }
+          }
++         if(paper == null) paper = this.CarriedBlankSlip();
+          if(paper == null) return;
+          if(this.WriteRecipeSlip(recipe,binder,paper) == null)
+             this.sprPlayer.MessageFloaty(binder == null ?
+@@ -3175,8 +3207,6 @@
+       {
+          if(container.strDesc != "Paper Packet" && container.strDesc != "Field Journal")
+             return container.AcceptsItem(item);
+-         if(container.strDesc == "Field Journal" && item is ItemRecipeHint &&
+-            this.FieldLookupRing(container) != null) return false;
+          if(!this.IsPacketPaper(item)) return false;
+          for each(var member:ItemInstance in item.m_vStack)
+             if(!this.IsPacketPaper(member)) return false;
+@@ -3438,6 +3468,22 @@
+          TextField(event.currentTarget).text = this.m_ringQuery;
+       }
+ 
++      private function DropOnPaperStorage(holder:ItemInstance,dragged:ItemInstance) : Boolean
++      {
++         if(holder == null || !this.PaperPacketAccepts(holder,dragged)) return false;
++         var forbidden:Vector.<int> = Vector.<int>([GUIFitItemResult.RESULT_CAN_FIT_SWAP,
++            GUIFitItemResult.RESULT_CAN_FIT_SUB]);
++         var fit:GUIFitItemResult = this.FindSpaceInCapBox(dragged,holder,forbidden);
++         if((fit.m_nResult == GUIFitItemResult.RESULT_CAN_FIT && fit.m_objItem == holder) ||
++            ((fit.m_nResult == GUIFitItemResult.RESULT_CAN_STACK_FULL ||
++              fit.m_nResult == GUIFitItemResult.RESULT_CAN_STACK_PARTIAL) &&
++             fit.m_objItem != null && fit.m_objItem.m_objParentContainer == holder))
++            this.ReleaseItem(dragged,fit);
++         else this.sprPlayer.MessageFloaty("No room in the paper packet.",false);
++         fit.destroy();
++         return true;
++      }
++
+       private function DropOnRecipeHolder(holder:ItemInstance) : Boolean
+       {
+          var dragged:ItemInstance = this.objDragging;
+@@ -3446,6 +3492,7 @@
+             this.m_nPanel == PANEL_BATTLE || this.m_nPanel == PANEL_SKILLS ||
+             this.sprPlayer.m_tilCurrentHex == null ||
+             this.sprPlayer.m_tilCurrentHex.m_nBarterTile != BarterHex.BARTER_NONE) return false;
++         var paperStorage:ItemInstance = null;
+          if(holder.strDesc == "Field Journal" && dragged != null)
+          {
+             if(dragged.strDesc == "Paper Packet" || this.IsRingBinder(dragged) || dragged.IDString == "52.0")
+@@ -3467,27 +3514,16 @@
+             }
+             var ring:ItemInstance = this.FieldLookupRing(holder);
+             var attachedPacket:ItemInstance = this.FieldBookAttachment(holder,"Paper Packet");
++            if(attachedPacket != null)
++               paperStorage = holder.ItemDefinition.aCapacities.length > 0 ? holder : attachedPacket;
+             if(dragged is ItemRecipeHint && ring != null)
+                holder = ring;
+-            else if(attachedPacket != null && this.PaperPacketAccepts(holder,dragged))
+-               holder = holder;
++            else if(paperStorage != null && this.PaperPacketAccepts(paperStorage,dragged))
++               holder = paperStorage;
+             else return false;
+          }
+          if((holder.strDesc == "Paper Packet" || holder.strDesc == "Field Journal") &&
+-            this.PaperPacketAccepts(holder,dragged))
+-         {
+-            var forbidden:Vector.<int> = Vector.<int>([GUIFitItemResult.RESULT_CAN_FIT_SWAP,
+-               GUIFitItemResult.RESULT_CAN_FIT_SUB]);
+-            var fit:GUIFitItemResult = this.FindSpaceInCapBox(dragged,holder,forbidden);
+-            if((fit.m_nResult == GUIFitItemResult.RESULT_CAN_FIT && fit.m_objItem == holder) ||
+-               ((fit.m_nResult == GUIFitItemResult.RESULT_CAN_STACK_FULL ||
+-                 fit.m_nResult == GUIFitItemResult.RESULT_CAN_STACK_PARTIAL) &&
+-                fit.m_objItem != null && fit.m_objItem.m_objParentContainer == holder))
+-               this.ReleaseItem(dragged,fit);
+-            else this.sprPlayer.MessageFloaty("No room in the paper packet.",false);
+-            fit.destroy();
+-            return true;
+-         }
++            this.DropOnPaperStorage(holder,dragged)) return true;
+          if(!this.IsCardBinder(holder) || !(dragged is ItemRecipeHint)) return false;
+          var seen:Object = {};
+          for each(var stored:ItemInstance in holder.vItems)
+@@ -3508,6 +3544,7 @@
+          }
+          if(filed.length == 0)
+          {
++            if(paperStorage != null && this.DropOnPaperStorage(paperStorage,dragged)) return true;
+             this.sprPlayer.MessageFloaty("Those recipes are already filed.",false);
+             return true;
+          }
+@@ -3525,6 +3562,7 @@
+             if(head.m_sprIMG == null) head.CreateAppearance();
+             head.UpdateStackImage();
+             this.StartDragging(head,this.ptMouse);
++            if(paperStorage != null) this.DropOnPaperStorage(paperStorage,head);
+          }
+          this.objPlayState.UpdatePlayerUI();
+          this.sprPlayer.MessageFloaty("Filed " + filed.length + (filed.length == 1 ? " recipe slip." : " recipe slips."),false);

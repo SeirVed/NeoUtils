@@ -1,0 +1,718 @@
+{
+  "sort.contents": [
+    "Sort contents",
+    "Ordenar contenido"
+  ],
+  "sort.restore": [
+    "Could not sort contents. Original arrangement restored.",
+    "No se pudo ordenar el contenido. Se restauró el orden original."
+  ],
+  "light.flame": [
+    "Need a usable flame source to light this.",
+    "Necesitas una llama para encenderlo."
+  ],
+  "light.room": [
+    "Need room to light one cigarette from this stack.",
+    "Necesitas espacio para encender un cigarrillo de esta pila."
+  ],
+  "journal.shop": [
+    "Shop",
+    "Tienda"
+  ],
+  "journal.footprint": [
+    "Inventory footprint  ",
+    "Espacio que ocupa  "
+  ],
+  "journal.sources": [
+    "Found in",
+    "Dónde encontrarlo"
+  ],
+  "journal.usedIn": [
+    "Used in (",
+    "Se usa en ("
+  ],
+  "journal.place": [
+    "Clear a 2 x 2 space on the ground for the field book.",
+    "Deja un espacio de 2 x 2 en el suelo para el diario."
+  ],
+  "journal.placed": [
+    "Field Journal placed on the ground.",
+    "Diario de campo colocado en el suelo."
+  ],
+  "journal.items": [
+    "Field Journal / Items",
+    "Diario de campo / Objetos"
+  ],
+  "journal.inspect": [
+    "Inspect an item to add it to the book.",
+    "Examina un objeto para añadirlo al diario."
+  ],
+  "journal.title": [
+    "Field Journal",
+    "Diario de campo"
+  ],
+  "journal.file": [
+    "File a recipe slip",
+    "Archivar una receta"
+  ],
+  "journal.fileAll": [
+    "File all new slips",
+    "Archivar todas las recetas nuevas"
+  ],
+  "journal.remove": [
+    "Remove last slip",
+    "Sacar la última receta"
+  ],
+  "journal.filed": [
+    "Filed ",
+    "Archivadas: "
+  ],
+  "journal.slips": [
+    " recipe slips.",
+    " fichas de receta."
+  ],
+  "journal.slip": [
+    " recipe slip.",
+    " ficha de receta."
+  ],
+  "journal.space": [
+    "Need a free space to remove the slip.",
+    "Necesitas espacio libre para sacar la ficha."
+  ],
+  "journal.mix": [
+    "Mix any four: tarp, woven plastic or folded cardboard",
+    "Combina cuatro piezas de lona, plástico tejido o cartón plegado"
+  ],
+  "journal.stack": [
+    "Stack ",
+    "Pila "
+  ],
+  "journal.storage": [
+    "Storage  ",
+    "Capacidad  "
+  ],
+  "journal.useWear": [
+    "Wear per use  ",
+    "Desgaste por uso  "
+  ],
+  "journal.hourWear": [
+    "Wear per hour  ",
+    "Desgaste por hora  "
+  ],
+  "journal.equippedWear": [
+    "Wear while equipped  ",
+    "Desgaste al equipar  "
+  ],
+  "journal.perHour": [
+    "% per hour",
+    "% por hora"
+  ],
+  "journal.modes": [
+    "Modes  ",
+    "Modos  "
+  ],
+  "journal.props": [
+    "Crafting properties",
+    "Propiedades de fabricación"
+  ],
+  "journal.empty": [
+    "No recipe slips filed.",
+    "No hay recetas archivadas."
+  ],
+  "journal.cost": [
+    "Crafting cost  ",
+    "Coste de fabricación  "
+  ],
+  "journal.moves": [
+    " moves",
+    " movimientos"
+  ],
+  "journal.reversible": [
+    "   /   Reversible",
+    "   /   Reversible"
+  ],
+  "journal.inputs": [
+    "Ingredients and tools",
+    "Ingredientes y herramientas"
+  ],
+  "journal.output": [
+    "Result",
+    "Resultado"
+  ],
+  "journal.tool": [
+    "Tool  ",
+    "Útil  "
+  ],
+  "journal.details": [
+    "Item details",
+    "Ver objeto"
+  ],
+  "journal.seen": [
+    "Seen: ",
+    "Visto: "
+  ],
+  "journal.example": [
+    "Example: ",
+    "Ejemplo: "
+  ],
+  "journal.scroll": [
+    "Scroll for cards   ",
+    "Ver más fichas   "
+  ],
+  "journal.recycle": [
+    "Recycle into blank paper",
+    "Reciclar para obtener papel"
+  ],
+  "journal.recycleStack": [
+    "Recycle stack into blank paper",
+    "Reciclar pila para obtener papel"
+  ],
+  "journal.recycleWarn": [
+    "Convert these recipe slips to blank paper. The written recipes will be lost.",
+    "Convierte las fichas en papel en blanco. Se perderá lo escrito."
+  ],
+  "journal.recycleSpace": [
+    "Need room for the blank paper.",
+    "Necesitas espacio para el papel en blanco."
+  ],
+  "journal.recycled": [
+    "Recycled ",
+    "Reciclaje: "
+  ],
+  "journal.recycleUnit": [
+    " recipe slip",
+    " ficha de receta"
+  ],
+  "journal.duplicate": [
+    "This recipe is already in the binder.",
+    "La receta ya está en la carpeta."
+  ],
+  "journal.needPaper": [
+    "Need blank scraps of paper.",
+    "Necesitas trozos de papel en blanco."
+  ],
+  "journal.cannotWrite": [
+    "This recipe can't be written as a slip.",
+    "No se puede anotar esta receta en una ficha."
+  ],
+  "journal.groundRoom": [
+    "Need room on the ground for the slip.",
+    "Necesitas espacio en el suelo para la ficha."
+  ],
+  "journal.takePaper": [
+    "Couldn't take the blank scrap.",
+    "No se pudo sacar el papel en blanco."
+  ],
+  "journal.wroteGround": [
+    "Wrote a recipe slip and placed it on the ground.",
+    "Receta anotada y colocada en el suelo."
+  ],
+  "journal.wroteFiled": [
+    "Wrote and filed a recipe slip.",
+    "Receta anotada y archivada."
+  ],
+  "journal.complete": [
+    "All known recipes with slips are filed.",
+    "Todas las recetas conocidas que admiten ficha están archivadas."
+  ],
+  "journal.existing": [
+    " existing. Wrote ",
+    " existentes. Escritas: "
+  ],
+  "journal.remaining": [
+    " remaining. ",
+    " pendientes. "
+  ],
+  "journal.blocked": [
+    "Some slips could not be written.",
+    "No se pudieron escribir algunas fichas."
+  ],
+  "journal.morePaper": [
+    "Carry more blank paper to continue.",
+    "Necesitas más papel en blanco para continuar."
+  ],
+  "journal.patchwork": [
+    "Patchwork covered travois",
+    "Trineo cubierto de retales"
+  ],
+  "journal.recall": [
+    "Think of missing recipes",
+    "Recordar recetas que faltan"
+  ],
+  "journal.search": [
+    "Search known recipes",
+    "Buscar recetas conocidas"
+  ],
+  "journal.both": [
+    "Both",
+    "Ambos"
+  ],
+  "journal.results": [
+    "Results",
+    "Resultados"
+  ],
+  "journal.ingredients": [
+    "Ingredients",
+    "Ingredientes"
+  ],
+  "journal.pages": [
+    " pages",
+    " páginas"
+  ],
+  "journal.unfiled": [
+    "Unfiled",
+    "Sin archivar"
+  ],
+  "journal.of": [
+    " of ",
+    " de "
+  ],
+  "journal.scrollMore": [
+    "   Scroll for more",
+    "   Desplázate para ver más"
+  ],
+  "journal.noMatches": [
+    "No matching known recipes.",
+    "Ninguna receta conocida coincide."
+  ],
+  "journal.noRoom": [
+    "No room in the paper packet.",
+    "No queda espacio en el paquete de papel."
+  ],
+  "journal.slotUsed": [
+    "This attachment already has a slot.",
+    "Ya hay un accesorio de este tipo."
+  ],
+  "journal.alreadyFiled": [
+    "Those recipes are already filed.",
+    "Esas recetas ya están archivadas."
+  ],
+  "journal.detachPacket": [
+    "Detach paper packet",
+    "Extraer paquete de papel"
+  ],
+  "journal.detachBinder": [
+    "Detach ring binder",
+    "Extraer carpeta de anillas"
+  ],
+  "journal.detachMap": [
+    "Detach roadmap",
+    "Extraer mapa de carreteras"
+  ],
+  "journal.detachSpace": [
+    "Need a free space to detach the holder.",
+    "Necesitas espacio libre para extraer el accesorio."
+  ],
+  "craft.unfold": [
+    "Unfold: ",
+    "Desplegar: "
+  ],
+  "craft.reverse": [
+    "Reverse: ",
+    "Desmontar: "
+  ],
+  "craft.rags": [
+    "Tear into rags",
+    "Hacer trapos"
+  ],
+  "craft.more": [
+    "More recipes...",
+    "Más recetas..."
+  ],
+  "craft.none": [
+    "none",
+    "ninguno"
+  ],
+  "craft.tools": [
+    " - Tools: ",
+    " - Herramientas: "
+  ],
+  "craft.made": [
+    "Crafted: ",
+    "Fabricado: "
+  ],
+  "craft.used": [
+    " - Used: ",
+    " - Materiales: "
+  ],
+  "craft.search": [
+    "Search recipes...",
+    "Buscar recetas..."
+  ],
+  "craft.autoWrite": [
+    "Generate recipe slips on craft. Uses one blank scrap for a new recipe.",
+    "Anotar al fabricar. Cada receta nueva usa un trozo de papel en blanco."
+  ],
+  "craft.worst": [
+    "Worst first: Use lowest-condition ingredients first.",
+    "Peor estado primero: usa antes los ingredientes más gastados."
+  ],
+  "craft.best": [
+    "Best first: Use highest-condition ingredients first.",
+    "Mejor estado primero: usa antes los ingredientes mejor conservados."
+  ],
+  "craft.full": [
+    "Only 100%: Use ingredients at full condition only.",
+    "Solo 100%: usa únicamente ingredientes en perfecto estado."
+  ],
+  "craft.all": [
+    "Craft all",
+    "Fabricar todo"
+  ],
+  "craft.max": [
+    "Craft max",
+    "Fabricar máx."
+  ],
+  "craft.energy": [
+    " energy",
+    " de energía"
+  ],
+  "craft.energyUsed": [
+    " energy used",
+    " de energía consumida"
+  ],
+  "craft.completed": [
+    "Crafted ",
+    "Fabricado: "
+  ],
+  "craft.break": [
+    " will break in one more craft",
+    " se romperá al fabricar una vez más"
+  ],
+  "craft.knifeTip": [
+    "1x shaped handle\n1x small thread\n1x blade shard (glass, stone, bone, or plastic)\n1x sap or glue",
+    "1x mango tallado\n1x hilo corto\n1x esquirla de vidrio, piedra, hueso o plástico\n1x savia o pegamento"
+  ],
+  "craft.travoisTip": [
+    "1x EMPTY travois\n4x cover pieces in any mix\nTarp, woven plastic, or folded cardboard\n2x strong tying object",
+    "1x trineo de arrastre VACÍO\n4x piezas de cubierta en cualquier combinación\nLona, plástico tejido o cartón plegado\n2x atadura resistente"
+  ],
+  "bag.add": [
+    "Add bag (",
+    "Guardar bolsa ("
+  ],
+  "bag.remove": [
+    "Pull out bag (",
+    "Sacar bolsa ("
+  ],
+  "bag.empty": [
+    "Empty out (",
+    "Vaciar ("
+  ],
+  "bag.room": [
+    "Need room to pull out more bags.",
+    "Necesitas espacio para sacar más bolsas."
+  ],
+  "split.singles": [
+    "Split into singles",
+    "Separar unidades"
+  ],
+  "split.singleHint": [
+    "Lay out individual items in this container. Items that do not fit stay stacked.",
+    "Separa los objetos en este recipiente. Los que no quepan seguirán apilados."
+  ],
+  "split.noRoom": [
+    "No room to split items in this container.",
+    "No hay espacio para separar los objetos en este recipiente."
+  ],
+  "split.separated": [
+    "Separated ",
+    "Separados: "
+  ],
+  "split.remaining": [
+    " still stacked.",
+    " aún apilados."
+  ],
+  "split.full": [
+    "Split 100% / rest",
+    "Separar 100% / resto"
+  ],
+  "split.all": [
+    " (all 100%)",
+    " (todos al 100%)"
+  ],
+  "split.none": [
+    " (no 100%)",
+    " (ninguno al 100%)"
+  ],
+  "split.fullHint": [
+    "Separate full-condition items from the rest. Needs room for one extra stack in this container.",
+    "Separa los objetos en perfecto estado. Hace falta sitio para una pila más."
+  ],
+  "split.allFull": [
+    "Every item is already at 100% condition.",
+    "Todos los objetos ya están al 100%."
+  ],
+  "split.noFull": [
+    "No items in this stack are at exactly 100% condition.",
+    "Ningún objeto de esta pila está al 100%."
+  ],
+  "split.moreRoom": [
+    "Need room for another stack in this container.",
+    "Necesitas espacio para otra pila en este recipiente."
+  ],
+  "split.success": [
+    "Split full-condition items from the rest.",
+    "Se han separado los objetos en perfecto estado."
+  ],
+  "split.fail": [
+    "Unable to split this stack; original stack restored.",
+    "No se pudo dividir la pila. Se ha restaurado la pila original."
+  ],
+  "common.back": [
+    "Back",
+    "Atrás"
+  ],
+  "common.recipe": [
+    "Recipe",
+    "Receta"
+  ],
+  "common.binder": [
+    "Binder",
+    "Carpeta"
+  ],
+  "common.recipes": [
+    "Recipes",
+    "Recetas"
+  ],
+  "common.items": [
+    "Items",
+    "Objetos"
+  ],
+  "common.bestiary": [
+    "Bestiary",
+    "Bestiario"
+  ],
+  "common.encounters": [
+    "Encounters",
+    "Encuentros"
+  ],
+  "common.tiles": [
+    "Tiles",
+    "Casillas"
+  ],
+  "updates.title": [
+    "Mods & Updates",
+    "Mods y actualizaciones"
+  ],
+  "updates.subtitle": [
+    "Mods and Updates",
+    "Mods y actualizaciones"
+  ],
+  "updates.loaded": [
+    "Loaded mod",
+    "Mod cargado"
+  ],
+  "updates.installed": [
+    "Installed",
+    "Instalado"
+  ],
+  "updates.status": [
+    "Release status",
+    "Estado de versión"
+  ],
+  "updates.unknown": [
+    "Unknown",
+    "Desconocido"
+  ],
+  "updates.metadata": [
+    "No update metadata",
+    "Sin datos de actualización"
+  ],
+  "updates.apply": [
+    "Update",
+    "Actualizar"
+  ],
+  "updates.previous": [
+    "Previous",
+    "Anterior"
+  ],
+  "updates.next": [
+    "Next",
+    "Siguiente"
+  ],
+  "updates.all": [
+    "Update All",
+    "Actualizar todo"
+  ],
+  "updates.check": [
+    "Check Now",
+    "Comprobar"
+  ],
+  "updates.onStart": [
+    "Check on launch",
+    "Comprobar al inicio"
+  ],
+  "updates.auto": [
+    "Auto-install after exit",
+    "Instalar al salir"
+  ],
+  "updates.autoHint": [
+    "Auto-install applies to NeoUtils",
+    "Instalación automática de NeoUtils"
+  ],
+  "saves.title": [
+    "Manage Saves",
+    "Partidas"
+  ],
+  "saves.openFail": [
+    "Flash could not open local save storage.",
+    "Flash no pudo abrir las partidas guardadas."
+  ],
+  "saves.current": [
+    "Current save",
+    "Partida actual"
+  ],
+  "saves.noMeta": [
+    "Original save metadata unavailable.",
+    "No hay datos de la versión original."
+  ],
+  "saves.savedWith": [
+    "Saved with ",
+    "Guardada con "
+  ],
+  "saves.madeWith": [
+    "\nSnapshot made with ",
+    "\nCopia creada con "
+  ],
+  "saves.on": [
+    " on ",
+    " el "
+  ],
+  "saves.order": [
+    "\n\nSaved mod order:\n",
+    "\n\nOrden de mods al guardar:\n"
+  ],
+  "saves.currentOrder": [
+    "\n\nCurrent mod registration:\n",
+    "\n\nMods registrados ahora:\n"
+  ],
+  "saves.unavailable": [
+    "Unavailable",
+    "No disponible"
+  ],
+  "saves.importWarn": [
+    "Imported save. Other game or mod versions can break item IDs.\n\n",
+    "Partida importada. Otras versiones pueden cambiar los identificadores de los objetos.\n\n"
+  ],
+  "saves.orderWarn": [
+    "Mod order differs from the saved order.\n\n",
+    "El orden de los mods ha cambiado desde el guardado.\n\n"
+  ],
+  "saves.duplicate": [
+    "Duplicate",
+    "Duplicar"
+  ],
+  "saves.load": [
+    "Load",
+    "Cargar"
+  ],
+  "saves.import": [
+    "Import Save File",
+    "Importar partida"
+  ],
+  "saves.match": [
+    "Use matching game and mod versions. Item IDs can differ between saves.",
+    "Usa las mismas versiones del juego y de los mods. Los identificadores de objetos pueden variar entre partidas."
+  ],
+  "saves.wait": [
+    "Waiting for Flash storage approval.",
+    "Esperando el permiso de almacenamiento de Flash."
+  ],
+  "saves.file": [
+    "NEO Scavenger Flash save",
+    "Partida de NEO Scavenger"
+  ],
+  "saves.cannotImport": [
+    "Could not import this NEO Scavenger save file.",
+    "No se pudo importar esta partida de NEO Scavenger."
+  ],
+  "saves.choose": [
+    "Choose a NEO Scavenger .sol save under 16 MB.",
+    "Elige una partida .sol de NEO Scavenger de menos de 16 MB."
+  ],
+  "saves.importedName": [
+    "Imported save ",
+    "Partida importada "
+  ],
+  "saves.imported": [
+    "Imported as a snapshot. Check mod order before loading.",
+    "Partida importada como copia. Revisa el orden de los mods antes de cargarla."
+  ],
+  "saves.storeFail": [
+    "Could not store imported save.",
+    "No se pudo guardar la partida importada."
+  ],
+  "saves.snapshot": [
+    "Snapshot ",
+    "Copia "
+  ],
+  "saves.done": [
+    "Snapshot saved.",
+    "Copia guardada."
+  ],
+  "saves.failed": [
+    "Snapshot could not be saved.",
+    "No se pudo guardar la copia."
+  ],
+  "saves.duplicateFail": [
+    "Could not duplicate this save.",
+    "No se pudo duplicar esta partida."
+  ],
+  "saves.openCurrentFail": [
+    "Could not open the current save.",
+    "No se pudo abrir la partida actual."
+  ],
+  "saves.backup": [
+    "Backup before load",
+    "Copia antes de cargar"
+  ],
+  "saves.backupFail": [
+    "Could not back up the current save. Load cancelled.",
+    "No se pudo hacer una copia de la partida actual. Se canceló la carga."
+  ],
+  "saves.readFail": [
+    "Could not read the selected snapshot.",
+    "No se pudo leer la copia seleccionada."
+  ],
+  "journal.hex": [
+    " - hex ",
+    " - casilla "
+  ],
+  "journal.craft": [
+    "Craft - ",
+    "Fabricar - "
+  ],
+  "inventory.sortCompact": [
+    "Compact",
+    "Compactar"
+  ],
+  "inventory.sortArea": [
+    "Largest footprint",
+    "Mayor tamaño"
+  ],
+  "inventory.sortType": [
+    "Group by type",
+    "Agrupar por tipo"
+  ],
+  "inventory.sortName": [
+    "Name A-Z",
+    "Nombre A-Z"
+  ],
+  "inventory.sortNoFit": [
+    "This sort order could not fit all items.",
+    "No caben todos los objetos en este orden."
+  ],
+  "crafting.contextNotEnoughEnergy": [
+    "Not enough energy to craft.",
+    "No tienes energía suficiente para fabricar."
+  ],
+  "craft.knifeGroup": [
+    "tool - basic knife",
+    "herramienta - cuchillo básico"
+  ],
+  "craft.travoisGroup": [
+    "gear - covered travois (patchwork)",
+    "equipo - trineo de arrastre cubierto (retales)"
+  ]
+}
