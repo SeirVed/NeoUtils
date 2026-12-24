@@ -165,6 +165,15 @@
          }
          button.addChild(flag);
          var title:TextField = this.managerText(label,28,2,62,20,15,true);
+         // The embedded title font drops ñ. Keep the flag name intact on Windows.
+         if(code == "es")
+         {
+            var spanishFormat:TextFormat = new TextFormat("Verdana",13,0xe5d9be);
+            spanishFormat.align = "center";
+            title.embedFonts = false;
+            title.defaultTextFormat = spanishFormat;
+            title.text = label;
+         }
          title.y = int((h-title.textHeight-4)/2);
          button.addChild(title);
          button.buttonMode = true; button.mouseChildren = false;

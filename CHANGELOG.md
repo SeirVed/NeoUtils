@@ -1,5 +1,9 @@
 # Changelog
 
+## NeoUtils v0.2.10 for Windows
+
+- The Spanish language button on the title screen now reads **Español**. The button uses Verdana so the ñ remains visible even when the embedded menu font lacks it.
+
 ## NeoUtils v0.2.9 for Windows
 
 ### Inventory and save options

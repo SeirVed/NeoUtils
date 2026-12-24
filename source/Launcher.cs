@@ -12,7 +12,7 @@ using System.Windows.Forms;
 
 internal static class Launcher
 {
-    const string VersionLabel = "0.2.9";
+    const string VersionLabel = "0.2.10";
     const string DefaultRepository = "SeirVed/NeoUtils";
     static readonly Regex Repository = new Regex(@"\A[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z");
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer();

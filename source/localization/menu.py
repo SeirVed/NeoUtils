@@ -21,7 +21,7 @@ def update(source):
     source=source.replace('         this.manager.graphics.clear();','         this.manager.graphics.clear();\n         this.syncMenuLayer();')
     source=source.replace('            this.drawUpdatePlate(24,sh - 128);','            this.drawUpdatePlate(24,sh - 128);\n            this.languageButtons(sw,sh,viewX,viewY,zoom);')
     source=source.replace('         this.manager = null;', '         this.manager = null;\n         if(this.neoLoading != null) { try { this.neoLoading.close(); } catch(err:Error) {} this.neoLoading = null; }',1)
-    source=re.sub(r'NeoUtils 0\.2\.\d+', 'NeoUtils 0.2.9',source)
+    source=re.sub(r'NeoUtils 0\.2\.\d+', 'NeoUtils 0.2.10',source)
     assert 'this.startLocale();' in source and 'this.languageButtons(sw' in source and 'this.syncMenuLayer();' in source
     return source
 if __name__=='__main__':
