@@ -14,6 +14,7 @@ internal static class NeoUtils
     const string Final747Hash = "f671f359aca817844ded813f4b68a0cafc675d315599628af99af6e556c2715b";
     const string BaseHash = "fafee594c5426bfa148da657c11bd51abd6eb1be47c1da3657a9e101876a443e";
     const uint ProjectorMagic = 0xFA123456;
+    const string VanillaHash = "fafe014a76c762819f800089fd8ba47cdd8fe04b21e9acec63e8407e9dabe980";
     const string OutputName = "NEOScavenger-NeoUtils.exe";
     static readonly string[] Features = {"crafting", "inventory", "saves"};
 
@@ -84,12 +85,43 @@ internal static class NeoUtils
         }
     }
 
+    static string ChecksumAdvice(string checksum)
+    {
+        if (checksum == VanillaHash)
+            return "This is the vanilla Windows game. Install NSE 7.4.7, including its Windows engine executable, then browse to the updated NEOScavenger.exe. A Mods or NSE747 folder alone does not update the engine.";
+        return "Unrecognized executable. Select the NEOScavenger.exe supplied with the supported Windows NSE 7.4.7 engine. If you already did, share this checksum and the NSE package version with support.";
+    }
+
+    static string CheckGameFile(string path, out bool ready)
+    {
+        ready = false;
+        if (!File.Exists(path)) return "Game file not found. Browse to the installed game's NEOScavenger.exe.";
+        string checksum;
+        using (var file = File.OpenRead(path))
+        using (var sha = SHA256.Create())
+            checksum = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "").ToLowerInvariant();
+        string detail;
+        string output = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), OutputName);
+        if (checksum == Final747Hash || checksum == BaseHash)
+        {
+            detail = checksum == Final747Hash ? "Recognized the final NSE 7.4.7 Windows engine." :
+                "Recognized the earlier supported NSE 7.4.7 test engine.";
+            ready = !File.Exists(output);
+            detail += ready ? " Ready to select features and install." :
+                " A NeoUtils output file already exists in this folder. For an existing installation, use Mods & Updates. Keep its executable path to retain access to its save slot.";
+        }
+        else if (checksum != VanillaHash && String.Equals(Path.GetFileName(path), OutputName, StringComparison.OrdinalIgnoreCase))
+            detail = "You selected the NeoUtils output filename. Browse to the original NSE 7.4.7 NEOScavenger.exe. To update an existing NeoUtils installation, use Mods & Updates.";
+        else detail = ChecksumAdvice(checksum);
+        return detail + Environment.NewLine + Environment.NewLine + "SHA-256: " + checksum;
+    }
+
     internal static string PatchDirectory(byte[] source)
     {
         string checksum = Hash(source);
         if (checksum == Final747Hash) return "final747/";
         if (checksum == BaseHash) return "";
-        throw new InvalidDataException("Choose an NSE 7.4.7 NEOScavenger.exe with the engine changes installed. This executable's checksum differs.");
+        throw new InvalidDataException(ChecksumAdvice(checksum) + Environment.NewLine + "SHA-256: " + checksum);
     }
 
     static byte[] Build(byte[] source, string[] features)
@@ -189,6 +221,9 @@ internal static class NeoUtils
 
     static string Install(string source, string[] features, bool migrate)
     {
+        bool ready;
+        string diagnosis = CheckGameFile(source, out ready);
+        if (!ready) throw new InvalidDataException(diagnosis);
         string destination = Path.Combine(Path.GetDirectoryName(source), OutputName);
         if (File.Exists(destination))
             throw new IOException(OutputName + " already exists. Move it aside before installing.");
@@ -244,7 +279,7 @@ internal static class NeoUtils
             string manifestPath = Path.Combine(root, "neoutils-install.json");
             try
             {
-                new NeoUtilsUpdate.Installation {version = "0.2.10", features = features,
+                new NeoUtilsUpdate.Installation {version = "0.2.11", features = features,
                     sha256 = Hash(result)}.Write(manifestPath);
             }
             catch { File.Delete(destination); throw; }
@@ -300,11 +335,6 @@ internal static class NeoUtils
         form.Controls.Add(path);
         var browse = ActionButton("Browse",493,93,103);
         form.Controls.Add(browse);
-        browse.Click += delegate {
-            using (var dialog = new OpenFileDialog { Filter = "NEO Scavenger|NEOScavenger.exe|Executables|*.exe",
-                FileName = "NEOScavenger.exe", CheckFileExists = true })
-                if (dialog.ShowDialog(form) == DialogResult.OK) path.Text = dialog.FileName;
-        };
         string[] labels = {"Crafting   Search, batches and ingredient controls",
                            "Inventory  Sorting and split by condition",
                            "Save tools Manage Saves and snapshots"};
@@ -323,6 +353,21 @@ internal static class NeoUtils
         form.Controls.Add(status);
         var install = ActionButton("Install",458,334,138);
         form.Controls.Add(install);
+        install.Enabled = false;
+        Action checkSelection = delegate {
+            bool ready = false;
+            string report;
+            try { report = CheckGameFile(path.Text, out ready); }
+            catch (Exception error) { report = "Could not read the selected file. " + error.Message; }
+            install.Enabled = ready;
+            status.Text = report.Split(new[] { Environment.NewLine }, StringSplitOptions.None)[0];
+            if (!ready) MessageBox.Show(form,report,"NeoUtils installation check",MessageBoxButtons.OK,MessageBoxIcon.Information);
+        };
+        browse.Click += delegate {
+            using (var dialog = new OpenFileDialog { Filter = "NEO Scavenger|NEOScavenger.exe|Executables|*.exe",
+                FileName = "NEOScavenger.exe", CheckFileExists = true })
+                if (dialog.ShowDialog(form) == DialogResult.OK) { path.Text = dialog.FileName; checkSelection(); }
+        };
         install.Click += async delegate {
             var selected = Features.Where((feature, index) => boxes[index].Checked).ToArray();
             if (path.Text.Length == 0 || selected.Length == 0)
@@ -355,6 +400,14 @@ internal static class NeoUtils
     [STAThread]
     static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--diagnose")
+        {
+            try {
+                bool ready;
+                Console.WriteLine(CheckGameFile(args[1],out ready));
+                return ready ? 0 : 1;
+            } catch (Exception error) { Console.Error.WriteLine(error.Message); return 1; }
+        }
         if (args.Length == 2 && args[0] == "--install-all")
         {
             try

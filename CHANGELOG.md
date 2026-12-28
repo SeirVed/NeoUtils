@@ -1,5 +1,11 @@
 # Changelog
 
+## NeoUtils v0.2.11 for Windows
+
+- Setup checks the selected executable before installation. It recognizes the supported final and earlier test NSE 7.4.7 Windows engines.
+- Selecting a known vanilla executable now explains how to install the NSE engine. Selecting the NeoUtils output or a folder with an existing installation gives guidance for updating.
+- For an unknown executable, Setup shows its SHA-256 for support. Run `NeoUtils-Setup.exe --diagnose "path-to-game.exe"` for the same read-only check from the command line.
+
 ## NeoUtils v0.2.10 for Windows
 
 - The Spanish language button on the title screen now reads **Español**. The button uses Verdana so the ñ remains visible even when the embedded menu font lacks it.
