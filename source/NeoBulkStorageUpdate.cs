@@ -110,7 +110,7 @@ internal static class NeoBulkStorageUpdate
             files.Add(name,data);
         }
         // Validate all four saw markers before staging either NSE document.
-        bool test = NeoUtils.PatchDirectory(File.ReadAllBytes(Path.Combine(root,"NEOScavenger.exe"))) == "";
+        bool test = NeoUtils.PatchDirectory(File.ReadAllBytes(NeoUtilsUpdate.BaselinePath(root))) == "";
         foreach(string relative in new[] {overridePath,"Mods/NeoScavExtended/NSExtended/neogame.xml"})
         {
             string nseFile = Path.Combine(root,relative);

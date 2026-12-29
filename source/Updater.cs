@@ -25,6 +25,7 @@ internal static class NeoUtilsUpdate
         public string version { get; set; }
         public string sha256 { get; set; }
         public string[] features { get; set; }
+        public string source_exe { get; set; }
 
         public void Write(string path)
         {
@@ -44,6 +45,19 @@ internal static class NeoUtilsUpdate
         string path = Path.Combine(root,"neoutils-install.json");
         if(!File.Exists(path) || new FileInfo(path).Length > 4096) return null;
         return new JavaScriptSerializer().Deserialize<Installation>(File.ReadAllText(path));
+    }
+
+    // Default for existing manifests; only a simple filename in this installation is allowed.
+    internal static string BaselinePath(string root)
+    {
+        var installation = Installed(root);
+        string name = installation == null ? null : installation.source_exe;
+        if (String.IsNullOrEmpty(name)) name = "NEOScavenger.exe";
+        if (name != Path.GetFileName(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+            !String.Equals(Path.GetExtension(name), ".exe", StringComparison.OrdinalIgnoreCase) ||
+            String.Equals(name, "NEOScavenger-NeoUtils.exe", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Invalid original executable filename in installation metadata.");
+        return Path.Combine(root,name);
     }
 
     internal static string CurrentVersion(string root)
@@ -125,7 +139,7 @@ internal static class NeoUtilsUpdate
         string[] allowed = {"crafting","inventory","saves"};
         if(!installed.features.SequenceEqual(allowed.Where(installed.features.Contains))) return;
         string game = Path.Combine(root,"NEOScavenger-NeoUtils.exe");
-        string baseline = Path.Combine(root,"NEOScavenger.exe");
+        string baseline = BaselinePath(root);
         if(!File.Exists(game) || !File.Exists(baseline) || NeoUtils.Hash(File.ReadAllBytes(game)) != installed.sha256) return;
         if(!optedIn()) return;
         byte[] package = Download(asset);

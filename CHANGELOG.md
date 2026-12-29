@@ -1,5 +1,10 @@
 # Changelog
 
+## NeoUtils v0.2.12 for Windows
+
+- Allow unrecognized executable hashes to attempt installation. Validate the decoded engine and output rather than rejecting the outer file hash.
+- Keep the original executable unchanged and record the selected filename for future updates. Report diagnostic hashes when no compatible patch exists.
+
 ## NeoUtils v0.2.11 for Windows
 
 - Setup checks the selected executable before installation. It recognizes the supported final and earlier test NSE 7.4.7 Windows engines.

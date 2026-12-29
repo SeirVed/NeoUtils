@@ -12,7 +12,7 @@ using System.Windows.Forms;
 
 internal static class Launcher
 {
-    const string VersionLabel = "0.2.11";
+    const string VersionLabel = "0.2.12";
     const string DefaultRepository = "SeirVed/NeoUtils";
     static readonly Regex Repository = new Regex(@"\A[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z");
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
@@ -391,7 +391,7 @@ internal static class Launcher
         if(queued.Any(item => ClaimFieldJournalUpgradeNotice(root,item.Item1,item.Item2.tag_name)))
             ShowFieldJournalUpgradeNotice();
         string game = Path.Combine(root, "NEOScavenger-NeoUtils.exe");
-        while (NeoUtilsUpdate.GameRunning(game) || NeoUtilsUpdate.GameRunning(Path.Combine(root, "NEOScavenger.exe")))
+        while (NeoUtilsUpdate.GameRunning(game) || NeoUtilsUpdate.GameRunning(NeoUtilsUpdate.BaselinePath(root)))
             System.Threading.Thread.Sleep(1000);
         using (var gate = new System.Threading.Mutex(false, "NeoUtilsApplyModUpdate"))
         {
@@ -404,7 +404,7 @@ internal static class Launcher
                     var release = item.Item2;
                     try
                     {
-                        if (NeoUtilsUpdate.GameRunning(game) || NeoUtilsUpdate.GameRunning(Path.Combine(root, "NEOScavenger.exe")))
+                        if (NeoUtilsUpdate.GameRunning(game) || NeoUtilsUpdate.GameRunning(NeoUtilsUpdate.BaselinePath(root)))
                             throw new IOException("Game reopened before the update could apply.");
                         if(automaticBulk && !(Read<Settings>(Path.Combine(root,"neoutils-launcher.json")) ?? new Settings()).installAfterExit)
                             return;

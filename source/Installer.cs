@@ -13,6 +13,10 @@ internal static class NeoUtils
 {
     const string Final747Hash = "f671f359aca817844ded813f4b68a0cafc675d315599628af99af6e556c2715b";
     const string BaseHash = "fafee594c5426bfa148da657c11bd51abd6eb1be47c1da3657a9e101876a443e";
+    // Full executable hashes are identification only. Delta operations refer to decoded movie bytes.
+    const string Final747MovieHash = "3a368df213954f131463ebff9fb61d1a7240bdfcdeb3b745cd6bf9c8c1b183c1";
+    const string BaseMovieHash = "50c8864aaa8bab58ad4ce73da7b67b6e6b055b4638904aa65a1995e812ad1fa4";
+    const int MovieLimit = 128000000;
     const uint ProjectorMagic = 0xFA123456;
     const string VanillaHash = "fafe014a76c762819f800089fd8ba47cdd8fe04b21e9acec63e8407e9dabe980";
     const string OutputName = "NEOScavenger-NeoUtils.exe";
@@ -46,20 +50,58 @@ internal static class NeoUtils
 
     static byte[] DecodeMovie(byte[] compressed)
     {
-        if (Encoding.ASCII.GetString(compressed, 0, 3) != "CWS")
-            throw new InvalidDataException("Expected a compressed Flash movie.");
+        if (compressed.Length < 8 || compressed.Length > MovieLimit)
+            throw new InvalidDataException("Invalid Flash movie size.");
+        int expected = BitConverter.ToInt32(compressed, 4);
+        if (expected < 8 || expected > MovieLimit)
+            throw new InvalidDataException("Invalid decoded Flash movie size.");
+        string signature = Encoding.ASCII.GetString(compressed, 0, 3);
+        if (signature == "FWS")
+        {
+            if (compressed.Length != expected) throw new InvalidDataException("The game movie failed its length check.");
+            return compressed;
+        }
+        if (signature != "CWS" || compressed.Length < 14)
+            throw new InvalidDataException("Expected a standard FWS or CWS Flash movie.");
         using (var decoded = new MemoryStream())
         {
             decoded.Write(compressed, 0, 8);
             using (var payload = new MemoryStream(compressed, 10, compressed.Length - 14))
             using (var inflater = new DeflateStream(payload, CompressionMode.Decompress))
-                inflater.CopyTo(decoded);
+            {
+                var buffer = new byte[65536];
+                int count;
+                while ((count = inflater.Read(buffer, 0, buffer.Length)) != 0)
+                {
+                    if (decoded.Length + count > expected)
+                        throw new InvalidDataException("The game movie exceeds its declared length.");
+                    decoded.Write(buffer, 0, count);
+                }
+            }
             var result = decoded.ToArray();
             result[0] = (byte)'F';
-            if (BitConverter.ToInt32(result, 4) != result.Length)
+            if (result.Length != expected)
                 throw new InvalidDataException("The game movie failed its length check.");
             return result;
         }
+    }
+
+    static byte[] ProjectorMovie(byte[] source, out int offset)
+    {
+        offset = 0;
+        if (source.Length < 72 || source[0] != 'M' || source[1] != 'Z')
+            throw new InvalidDataException("This is not a Windows executable.");
+        int pe = BitConverter.ToInt32(source, 60);
+        if (pe < 64 || pe > source.Length - 4 || BitConverter.ToUInt32(source, pe) != 0x00004550)
+            throw new InvalidDataException("The Windows executable header is invalid.");
+        int movieLength = BitConverter.ToInt32(source, source.Length - 4);
+        if (BitConverter.ToUInt32(source, source.Length - 8) != ProjectorMagic ||
+            movieLength < 8 || movieLength > MovieLimit || movieLength > source.Length - 8 - pe - 4)
+            throw new InvalidDataException("No compatible Flash projector movie trailer was found.");
+        offset = source.Length - 8 - movieLength;
+        var movie = new byte[movieLength];
+        Buffer.BlockCopy(source, offset, movie, 0, movieLength);
+        return movie;
     }
 
     static byte[] EncodeMovie(byte[] movie)
@@ -85,43 +127,49 @@ internal static class NeoUtils
         }
     }
 
-    static string ChecksumAdvice(string checksum)
+    static string IdentifyExecutable(string checksum)
     {
-        if (checksum == VanillaHash)
-            return "This is the vanilla Windows game. Install NSE 7.4.7, including its Windows engine executable, then browse to the updated NEOScavenger.exe. A Mods or NSE747 folder alone does not update the engine.";
-        return "Unrecognized executable. Select the NEOScavenger.exe supplied with the supported Windows NSE 7.4.7 engine. If you already did, share this checksum and the NSE package version with support.";
+        if (checksum == Final747Hash) return "Recognized final NSE 7.4.7 executable.";
+        if (checksum == BaseHash) return "Recognized earlier NSE 7.4.7 test executable.";
+        if (checksum == VanillaHash) return "Known vanilla executable; NSE engine may be missing.";
+        return "Unknown executable build; compatibility will be checked when installing.";
     }
 
     static string CheckGameFile(string path, out bool ready)
     {
         ready = false;
-        if (!File.Exists(path)) return "Game file not found. Browse to the installed game's NEOScavenger.exe.";
+        if (!File.Exists(path)) return "Game file not found. Browse to the game executable.";
+        if (String.Equals(Path.GetFileName(path), OutputName, StringComparison.OrdinalIgnoreCase))
+            return "Select the original game executable, not the NeoUtils output. Use Mods & Updates for existing installations.";
         string checksum;
         using (var file = File.OpenRead(path))
         using (var sha = SHA256.Create())
             checksum = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "").ToLowerInvariant();
-        string detail;
         string output = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), OutputName);
-        if (checksum == Final747Hash || checksum == BaseHash)
-        {
-            detail = checksum == Final747Hash ? "Recognized the final NSE 7.4.7 Windows engine." :
-                "Recognized the earlier supported NSE 7.4.7 test engine.";
-            ready = !File.Exists(output);
-            detail += ready ? " Ready to select features and install." :
-                " A NeoUtils output file already exists in this folder. For an existing installation, use Mods & Updates. Keep its executable path to retain access to its save slot.";
-        }
-        else if (checksum != VanillaHash && String.Equals(Path.GetFileName(path), OutputName, StringComparison.OrdinalIgnoreCase))
-            detail = "You selected the NeoUtils output filename. Browse to the original NSE 7.4.7 NEOScavenger.exe. To update an existing NeoUtils installation, use Mods & Updates.";
-        else detail = ChecksumAdvice(checksum);
-        return detail + Environment.NewLine + Environment.NewLine + "SHA-256: " + checksum;
+        ready = !File.Exists(output);
+        string detail = IdentifyExecutable(checksum);
+        if (!ready) detail = "A NeoUtils output already exists. Use Mods & Updates or move it aside first.";
+        return detail + Environment.NewLine + "Executable SHA-256: " + checksum +
+            Environment.NewLine + "Bytes: " + new FileInfo(path).Length;
     }
 
     internal static string PatchDirectory(byte[] source)
     {
-        string checksum = Hash(source);
-        if (checksum == Final747Hash) return "final747/";
-        if (checksum == BaseHash) return "";
-        throw new InvalidDataException(ChecksumAdvice(checksum) + Environment.NewLine + "SHA-256: " + checksum);
+        int offset;
+        string movieHash;
+        try { movieHash = Hash(DecodeMovie(ProjectorMovie(source, out offset))); }
+        catch (Exception error)
+        {
+            if (!(error is InvalidDataException) && !(error is IOException)) throw;
+            throw new InvalidDataException(error.Message + Environment.NewLine + "Executable SHA-256: " + Hash(source), error);
+        }
+        if (movieHash == Final747MovieHash) return "final747/";
+        if (movieHash == BaseMovieHash) return "";
+        throw new InvalidDataException("No supplied NeoUtils delta matches the decoded game engine. No game files changed." +
+            Environment.NewLine + IdentifyExecutable(Hash(source)) +
+            Environment.NewLine + "Executable SHA-256: " + Hash(source) +
+            Environment.NewLine + "Decoded movie SHA-256: " + movieHash +
+            Environment.NewLine + "Bytes: " + source.Length);
     }
 
     static byte[] Build(byte[] source, string[] features)
@@ -133,14 +181,9 @@ internal static class NeoUtils
 
     internal static byte[] Build(byte[] source, string[] features, Stream patch)
     {
-        PatchDirectory(source);
         if (patch == null) throw new InvalidDataException("This utility combination has no patch.");
-        int movieLength = BitConverter.ToInt32(source, source.Length - 4);
-        int offset = source.Length - 8 - movieLength;
-        if (BitConverter.ToUInt32(source, source.Length - 8) != ProjectorMagic || offset <= 0)
-            throw new InvalidDataException("The game launcher has an invalid movie trailer.");
-        var baseMovie = new byte[movieLength];
-        Buffer.BlockCopy(source, offset, baseMovie, 0, movieLength);
+        int offset;
+        var baseMovie = ProjectorMovie(source, out offset);
         var decoded = DecodeMovie(baseMovie);
         var json = new JavaScriptSerializer();
         json.MaxJsonLength = 4000000;
@@ -149,7 +192,7 @@ internal static class NeoUtils
         {
             var meta = json.Deserialize<Manifest>(Encoding.UTF8.GetString(ReadEntry(zip, "manifest.json")));
             if (meta.format != "neo-scavenger-ui-delta-v1" || !meta.features.SequenceEqual(features) ||
-                meta.base_swf_sha256 != Hash(baseMovie) || meta.base_decoded_sha256 != Hash(decoded) ||
+                meta.base_decoded_sha256 != Hash(decoded) ||
                 meta.target_size < 8 || meta.target_size > 128000000)
                 throw new InvalidDataException("The engine patch does not match the selected build.");
             var operations = json.Deserialize<object[][]>(Encoding.UTF8.GetString(ReadEntry(zip, "operations.json")));
@@ -279,8 +322,8 @@ internal static class NeoUtils
             string manifestPath = Path.Combine(root, "neoutils-install.json");
             try
             {
-                new NeoUtilsUpdate.Installation {version = "0.2.11", features = features,
-                    sha256 = Hash(result)}.Write(manifestPath);
+                new NeoUtilsUpdate.Installation {version = "0.2.12", features = features,
+                    source_exe = Path.GetFileName(source), sha256 = Hash(result)}.Write(manifestPath);
             }
             catch { File.Delete(destination); throw; }
             if (stagedSave != null)
@@ -349,7 +392,7 @@ internal static class NeoUtils
             Location = new Point(25,246), Size = new Size(570,26) };
         form.Controls.Add(migrate);
         form.Controls.Add(Caption("Copies this 7.4.7 save into the separate NeoUtils slot.", 45,278,550,25));
-        var status = Caption("Select your NSE 7.4.7 executable to begin.",25,331,415,65);
+        var status = Caption("Select a game executable to check compatibility.",25,331,415,65);
         form.Controls.Add(status);
         var install = ActionButton("Install",458,334,138);
         form.Controls.Add(install);

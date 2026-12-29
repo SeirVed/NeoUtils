@@ -117,7 +117,7 @@ internal static class EngineUpgrade
     {
         string game = Path.Combine(root,Game);
         string manifest = Path.Combine(root,Manifest);
-        if (NeoUtilsUpdate.GameRunning(game) || NeoUtilsUpdate.GameRunning(Path.Combine(root,"NEOScavenger.exe")))
+        if (NeoUtilsUpdate.GameRunning(game) || NeoUtilsUpdate.GameRunning(NeoUtilsUpdate.BaselinePath(root)))
             throw new IOException("The game reopened. Close it and retry the update.");
         RejectLink(Path.Combine(root,"fscommand"));
         foreach (var path in Helpers.Concat(new[] { Game, Manifest })) RejectLink(Path.Combine(root,path));
@@ -132,7 +132,7 @@ internal static class EngineUpgrade
         var launcher=File.ReadAllBytes(Path.Combine(staging,"launcher.bin"));
         if (NeoUtils.Hash(movie)!=plan.movieHash || NeoUtils.Hash(launcher)!=plan.launcherHash)
             throw new IOException("The staged update checksum does not match.");
-        var next=new NeoUtilsUpdate.Installation {version=plan.version,features=current.features,sha256=plan.movieHash};
+        var next=new NeoUtilsUpdate.Installation {version=plan.version,features=current.features,source_exe=current.source_exe,sha256=plan.movieHash};
         var files=new Dictionary<string,byte[]>();
         files.Add(Game,movie);
         foreach(var name in Helpers) files.Add(name,launcher);
