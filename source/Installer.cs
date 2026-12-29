@@ -11,6 +11,8 @@ using System.Windows.Forms;
 
 internal static class NeoUtils
 {
+    const string Final748Hash = "bdb753867d215da13aaca33fcedc6ac97458dae781d179642d232be92c75419f";
+    const string Final748MovieHash = "9cb469ac9ef5371cd27c47b62109854b3724ca7a194536f9ea5247b59e91d18e";
     const string Final747Hash = "f671f359aca817844ded813f4b68a0cafc675d315599628af99af6e556c2715b";
     const string BaseHash = "fafee594c5426bfa148da657c11bd51abd6eb1be47c1da3657a9e101876a443e";
     // Full executable hashes are identification only. Delta operations refer to decoded movie bytes.
@@ -129,6 +131,7 @@ internal static class NeoUtils
 
     static string IdentifyExecutable(string checksum)
     {
+        if (checksum == Final748Hash) return "Recognized final NSE 7.4.8 executable.";
         if (checksum == Final747Hash) return "Recognized final NSE 7.4.7 executable.";
         if (checksum == BaseHash) return "Recognized earlier NSE 7.4.7 test executable.";
         if (checksum == VanillaHash) return "Known vanilla executable; NSE engine may be missing.";
@@ -163,6 +166,7 @@ internal static class NeoUtils
             if (!(error is InvalidDataException) && !(error is IOException)) throw;
             throw new InvalidDataException(error.Message + Environment.NewLine + "Executable SHA-256: " + Hash(source), error);
         }
+        if (movieHash == Final748MovieHash) return "final748/";
         if (movieHash == Final747MovieHash) return "final747/";
         if (movieHash == BaseMovieHash) return "";
         throw new InvalidDataException("No supplied NeoUtils delta matches the decoded game engine. No game files changed." +
@@ -322,7 +326,7 @@ internal static class NeoUtils
             string manifestPath = Path.Combine(root, "neoutils-install.json");
             try
             {
-                new NeoUtilsUpdate.Installation {version = "0.2.12", features = features,
+                new NeoUtilsUpdate.Installation {version = "0.2.13", features = features,
                     source_exe = Path.GetFileName(source), sha256 = Hash(result)}.Write(manifestPath);
             }
             catch { File.Delete(destination); throw; }
@@ -372,7 +376,7 @@ internal static class NeoUtils
         title.Font = new Font("Consolas",25,FontStyle.Bold);
         title.ForeColor = Accent;
         form.Controls.Add(title);
-        form.Controls.Add(Caption("Optional engine utilities for NSE 7.4.7",25,65,575,26));
+        form.Controls.Add(Caption("Optional engine utilities for NSE 7.4.7 / 7.4.8",25,65,575,26));
         var path = new TextBox { Location = new Point(25,99), Size = new Size(455,30),
             BackColor = Color.FromArgb(19,24,21), ForeColor = Ink, ReadOnly = true };
         form.Controls.Add(path);
@@ -388,10 +392,10 @@ internal static class NeoUtils
                 Location = new Point(25,145 + i * 29), Size = new Size(570,26), ForeColor = Ink };
             form.Controls.Add(boxes[i]);
         }
-        var migrate = new CheckBox { Text = "Migrate Save to New Version?", ForeColor = Ink,
+        var migrate = new CheckBox { Text = "Copy save into NeoUtils slot?", ForeColor = Ink,
             Location = new Point(25,246), Size = new Size(570,26) };
         form.Controls.Add(migrate);
-        form.Controls.Add(Caption("Copies this 7.4.7 save into the separate NeoUtils slot.", 45,278,550,25));
+        form.Controls.Add(Caption("Same NSE version and mod order only; no cross-version migration.", 45,278,550,25));
         var status = Caption("Select a game executable to check compatibility.",25,331,415,65);
         form.Controls.Add(status);
         var install = ActionButton("Install",458,334,138);
@@ -420,6 +424,7 @@ internal static class NeoUtils
             }
             string source = path.Text;
             bool copy = migrate.Checked;
+            if (copy && MessageBox.Show(form, "Only copy a save created with this exact NSE version and mod order. NeoUtils does not convert 7.4.7 saves to 7.4.8. Continue?", "Verify save compatibility", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             install.Enabled = browse.Enabled = false;
             migrate.Enabled = false;
             foreach (var box in boxes) box.Enabled = false;

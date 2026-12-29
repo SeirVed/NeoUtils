@@ -2,7 +2,7 @@
 
 [Full feature changelist](CHANGELOG.md)
 
-**Windows 0.2.12** allows any selected game executable to attempt installation. Recognized full-file hashes are diagnostic; the underlying Flash engine must match an included delta. [Full changelog](CHANGELOG.md)
+**Windows 0.2.13** adds official NSE 7.4.8 support to all seven Windows feature profiles, preserving the 7.4.7 final and earlier test variants. Recognized full-file hashes are diagnostic; the decoded Flash engine must match an included delta. [Full changelog](CHANGELOG.md)
 
 [Native Linux preview](https://github.com/SeirVed/NeoUtils/releases/tag/native-linux-preview-1) builds both mods into the original Linux projector. Live Linux testing is pending.
 
@@ -12,22 +12,22 @@
 
 ## Install both mods on Windows
 
-[Download the combined installer CMD](https://raw.githubusercontent.com/SeirVed/NeoUtils/main/Install-NeoUtils-and-NeoBulk.cmd). Save it as `Install-NeoUtils-and-NeoBulk.cmd` and run it from the folder containing `NEOScavenger.exe` with NSE 7.4.7 already installed. It downloads both release ZIPs, enables all three NeoUtils features, and registers NeoBulk. For an unrecognized executable, use the standalone NeoUtils Setup below: the separate NeoBulk 0.2.3 validation still requires its known executable hash. Start `NEOScavenger-NeoUtils.exe` when it finishes.
+[Download the combined installer CMD](https://raw.githubusercontent.com/SeirVed/NeoUtils/main/Install-NeoUtils-and-NeoBulk.cmd). Save it as `Install-NeoUtils-and-NeoBulk.cmd` and run it from the folder containing `NEOScavenger.exe` with NSE 7.4.7 or 7.4.8 already installed. It downloads both release ZIPs, enables all three NeoUtils features, and registers NeoBulk. NeoBulk 0.2.4 validates the supported data layout; NeoUtils validates the decoded engine before applying its patch. Start `NEOScavenger-NeoUtils.exe` when it finishes.
 
-NeoUtils is a Windows utility pack for **NEO Scavenger Extended 7.4.7**. Pick the crafting, inventory, and save features you want. The in-game **Mods & Updates** panel shows your active mods, checks GitHub for releases, and can apply official NeoUtils engine updates after you quit if you opt in.
+NeoUtils is a Windows utility pack for **NEO Scavenger Extended 7.4.7 and 7.4.8**. Pick the crafting, inventory, and save features you want. The in-game **Mods & Updates** panel shows your active mods, checks GitHub for releases, and can apply official NeoUtils engine updates after you quit if you opt in.
 
 [Download the latest Windows release](https://github.com/SeirVed/NeoUtils/releases/latest)
 
-NeoUtils v0.2.12 supports the final NSE 7.4.7 Windows engine and the earlier 7.4.7 test engine. The Field Journal requires Crafting, Inventory, and NeoBulk v0.2.3.
+NeoUtils v0.2.13 supports the official NSE 7.4.8 Windows engine, final 7.4.7, and earlier 7.4.7 test engine. The Field Journal requires Crafting, Inventory, and NeoBulk v0.2.3 or 0.2.4.
 
 ## Quick install
 
 1. Download and extract the Windows ZIP from Releases. Close the game if it is running.
-2. Run `NeoUtils-Setup.exe` and select your original NSE 7.4.7 `NEOScavenger.exe`.
+2. Run `NeoUtils-Setup.exe` and select your original NSE 7.4.7 or 7.4.8 `NEOScavenger.exe`.
 3. Tick any combination of **Crafting**, **Inventory**, and **Save Tools**, then click **Install**.
 4. Open `NEOScavenger-NeoUtils.exe` from the game folder, or use `NeoUtils-Launcher.exe`.
 
-The download requires an existing NSE install with a compatible decoded engine. Different executable wrappers or SWF compression can work; a different engine requires its own delta. The original executable is not changed. It contains no game files or saves. The installer creates a separate game executable. **Migrate Save to New Version?** optionally copies a save from the same game version and mod order into the NeoUtils save slot. If you already use NeoUtils, keep its executable at the same path and name after upgrading so Flash uses the same save slot.
+The download requires an existing NSE install with a compatible decoded engine. Different executable wrappers or SWF compression can work; a different engine requires its own delta. The original executable is not changed. It contains no game files or saves. The installer creates a separate game executable. **Copy save into NeoUtils slot?** optionally copies a save created with the same NSE version and mod order. This does not migrate saves from 7.4.7 to 7.4.8; use a separately verified migration or start a fresh game. If you already use NeoUtils, keep its executable at the same path and name after upgrading so Flash uses the same save slot.
 
 ## Installer checkboxes
 

@@ -1,0 +1,144 @@
+[
+  {
+    "profile": "crafting",
+    "original_methods_verified": 3709,
+    "authorized_hooks": [],
+    "hash": "ffe638098dc336edf2ad5d99f20d339526a9f70bec5ece79ec52062b9d777fd2",
+    "patch_bytes": 65703,
+    "literal_bytes": 148828
+  },
+  {
+    "profile": "inventory",
+    "original_methods_verified": 3709,
+    "authorized_hooks": [
+      [
+        541,
+        74
+      ],
+      [
+        850,
+        67
+      ],
+      [
+        1309,
+        83
+      ],
+      [
+        1323,
+        96
+      ]
+    ],
+    "hash": "771d1068c1d1519e5fb87e65d4f419488b03e0d64f5d9b2c3df01068661e5f8d",
+    "patch_bytes": 54716,
+    "literal_bytes": 125699
+  },
+  {
+    "profile": "saves",
+    "original_methods_verified": 3709,
+    "authorized_hooks": [
+      [
+        1616,
+        0
+      ]
+    ],
+    "hash": "ba4f1d911139b894e5b489c880e7eac7a484a14506db47ba5743ba58ca3337bd",
+    "patch_bytes": 24095,
+    "literal_bytes": 52022
+  },
+  {
+    "profile": "crafting-inventory",
+    "original_methods_verified": 3709,
+    "authorized_hooks": [
+      [
+        541,
+        74
+      ],
+      [
+        850,
+        67
+      ],
+      [
+        1309,
+        83
+      ],
+      [
+        1323,
+        96
+      ]
+    ],
+    "hash": "7b4e1a60eadcebe9c6d73f8604a0cd81fbaca3a7fca3cd4dbb5ba7e284005e1c",
+    "patch_bytes": 90553,
+    "literal_bytes": 203072
+  },
+  {
+    "profile": "crafting-saves",
+    "original_methods_verified": 3709,
+    "authorized_hooks": [
+      [
+        1616,
+        0
+      ]
+    ],
+    "hash": "2bf009b31920eb185fdfaa26e6c7271b54d557393d2667a804a8f0bbc2f5e9bb",
+    "patch_bytes": 66670,
+    "literal_bytes": 150450
+  },
+  {
+    "profile": "inventory-saves",
+    "original_methods_verified": 3709,
+    "authorized_hooks": [
+      [
+        541,
+        74
+      ],
+      [
+        850,
+        67
+      ],
+      [
+        1309,
+        83
+      ],
+      [
+        1323,
+        96
+      ],
+      [
+        1616,
+        0
+      ]
+    ],
+    "hash": "8d63f2019929e70d702d8eadac06a27ab3d3900c9f9b0f8d8c9461b7209106bf",
+    "patch_bytes": 55686,
+    "literal_bytes": 127321
+  },
+  {
+    "profile": "crafting-inventory-saves",
+    "original_methods_verified": 3709,
+    "authorized_hooks": [
+      [
+        541,
+        74
+      ],
+      [
+        850,
+        67
+      ],
+      [
+        1309,
+        83
+      ],
+      [
+        1323,
+        96
+      ],
+      [
+        1616,
+        0
+      ]
+    ],
+    "hash": "2055c4a7bfe25723b9b1bd5eecf95601f44d4c18e51cb7bfe41d0e16cff3f90d",
+    "patch_bytes": 91520,
+    "literal_bytes": 204694
+  }
+]

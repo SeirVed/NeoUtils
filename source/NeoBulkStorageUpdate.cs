@@ -158,10 +158,50 @@ internal static class NeoBulkStorageUpdate
         Commit(root,backup,files,files.Keys.ToArray());
     }
 
+    // NeoBulk 0.2.4 is an installer-compatibility release; the mod data is identical to 0.2.3.
+    // Update only its displayed release metadata if both catalogs prove that the installed data is unchanged.
+    static bool Apply024Metadata(string folder, string backup, ZipArchive zip, string metadataJson)
+    {
+        const string metadata = "neoutils-update.json";
+        const string prefix = "Mods/NeoBulk/";
+        var serializer = new JavaScriptSerializer();
+        string path = Path.Combine(folder, metadata);
+        RequireOrdinary(folder);
+        RequireOrdinary(path);
+        if (!File.Exists(path)) return false;
+        var installed = serializer.Deserialize<Dictionary<string,object>>(File.ReadAllText(path));
+        var desired = serializer.Deserialize<Dictionary<string,object>>(metadataJson);
+        object installedVersion, desiredVersion;
+        if (installed == null || desired == null ||
+            !installed.TryGetValue("version", out installedVersion) || !desired.TryGetValue("version", out desiredVersion) ||
+            Convert.ToString(installedVersion) != "0.2.3" || Convert.ToString(desiredVersion) != "0.2.4")
+            return false;
+        var packaged = serializer.Deserialize<Dictionary<string,object>>(System.Text.Encoding.UTF8.GetString(
+            ReadEntry(zip, prefix + metadata)));
+        if (packaged == null || !packaged.ContainsKey("version") || Convert.ToString(packaged["version"]) != "0.2.4" ||
+            !packaged.ContainsKey("github") || Convert.ToString(packaged["github"]) != Repository)
+            throw new InvalidDataException("Invalid NeoBulk 0.2.4 metadata.");
+        foreach (string name in Catalogs)
+        {
+            string catalog = Path.Combine(folder,name);
+            RequireOrdinary(catalog);
+            string expected = name == "neogame.xml" ?
+                "4650bb5d1c83a251bbaf54392136c5a08cc4867e474e67743376ab3a2a148784" :
+                "7d741f3ad159c1a109ec57ad37231e437ab81e938da1dbe2a26fba1afbd569b7";
+            if (!File.Exists(catalog) || NeoUtils.Hash(File.ReadAllBytes(catalog)) != expected ||
+                NeoUtils.Hash(ReadEntry(zip,prefix+name)) != expected)
+                throw new InvalidDataException("NeoBulk catalog differs from the published v0.2.3 base.");
+        }
+        var files = new Dictionary<string,byte[]> { {metadata, System.Text.Encoding.UTF8.GetBytes(metadataJson)} };
+        Commit(folder,backup,files,new[]{metadata});
+        return true;
+    }
+
     internal static void Apply(string folder, string backup, byte[] package, string metadataJson)
     {
         using (var full = new ZipArchive(new MemoryStream(package), ZipArchiveMode.Read))
         {
+            if (Apply024Metadata(folder,backup,full,metadataJson)) return;
             if(full.GetEntry("upgrade/tools-023.json") != null)
             {
                 ApplyPublished(folder,backup,full,metadataJson);

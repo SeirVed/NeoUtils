@@ -1,5 +1,13 @@
 # Changelog
 
+## NeoUtils v0.2.13 for Windows
+
+- Adds seven tested feature profiles for official NSE 7.4.8. Final 7.4.7 and 7.4.7 test deltas remain supported.
+- Retains upstream 7.4.8 encounter filtering and additional valid charged-item choices alongside NeoUtils' Field Journal observations; the finite response loop avoids restarting enumeration.
+- On 7.4.8, a dead-but-active inventory/map button no longer traps the camera update loop.
+- NeoBulk 0.2.4 is supported in the combined installer. Existing unmodified NeoBulk 0.2.3 catalogs can update their release metadata without rewriting gameplay content.
+- Save copying explicitly requires the same NSE version and mod order; cross-version save migration is not included.
+
 ## NeoUtils v0.2.12 for Windows
 
 - Allow unrecognized executable hashes to attempt installation. Validate the decoded engine and output rather than rejecting the outer file hash.
