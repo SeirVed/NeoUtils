@@ -2,7 +2,7 @@
 
 [Full feature changelist](CHANGELOG.md)
 
-**Windows 0.2.13** adds official NSE 7.4.8 support to all seven Windows feature profiles, preserving the 7.4.7 final and earlier test variants. Recognized full-file hashes are diagnostic; the decoded Flash engine must match an included delta. [Full changelog](CHANGELOG.md)
+**Windows 0.2.14** adds recoverable snapshot deletion to all seven Windows feature profiles, preserving the 7.4.7 final and earlier test variants. Recognized full-file hashes are diagnostic; the decoded Flash engine must match an included delta. [Full changelog](CHANGELOG.md)
 
 [Native Linux preview](https://github.com/SeirVed/NeoUtils/releases/tag/native-linux-preview-1) builds both mods into the original Linux projector. Live Linux testing is pending.
 
@@ -18,7 +18,7 @@ NeoUtils is a Windows utility pack for **NEO Scavenger Extended 7.4.7 and 7.4.8*
 
 [Download the latest Windows release](https://github.com/SeirVed/NeoUtils/releases/latest)
 
-NeoUtils v0.2.13 supports the official NSE 7.4.8 Windows engine, final 7.4.7, and earlier 7.4.7 test engine. The Field Journal requires Crafting, Inventory, and NeoBulk v0.2.3 or 0.2.4.
+NeoUtils v0.2.14 supports the official NSE 7.4.8 Windows engine, final 7.4.7, and earlier 7.4.7 test engine. The Field Journal requires Crafting, Inventory, and NeoBulk v0.2.3 or 0.2.4.
 
 ## Quick install
 
@@ -35,7 +35,7 @@ The download requires an existing NSE install with a compatible decoded engine. 
 | --- | --- |
 | **Crafting** | Recipe search, right-click crafting and disassembly, ingredient condition preferences, and batch crafting with energy costs and tool-break protection. |
 | **Inventory** | Right-click sort modes and a split action for separating full-condition items from mixed stacks. |
-| **Save Tools** | **Manage Saves** with duplication and snapshot loading, plus game version and mod registration metadata on new saves and snapshots. |
+| **Save Tools** | **Manage Saves** with duplication, snapshot loading, recoverable snapshot deletion and recovery, plus game version and mod registration metadata on new saves and snapshots. |
 
 ## Mods & Updates
 

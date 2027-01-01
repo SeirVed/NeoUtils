@@ -1,5 +1,11 @@
 # Changelog
 
+## NeoUtils v0.2.14 for Windows
+
+- Add Delete save for archived snapshots, with confirmation and recovery. The current save remains protected.
+- Retain support for NSE 7.4.7 and 7.4.8.
+
+
 ## NeoUtils v0.2.13 for Windows
 
 - Adds seven tested feature profiles for official NSE 7.4.8. Final 7.4.7 and 7.4.7 test deltas remain supported.

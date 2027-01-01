@@ -30,3 +30,12 @@ The patch compiled against the v0.2.13 final 7.4.7 saves, crafting+saves,
 inventory+saves and crafting+inventory+saves profiles. Source transformation and
 localization tests passed. Runtime UI, Flash storage failure/recovery and 7.4.8
 verification remain required before release. No release artifacts are included.
+
+## v0.2.14 verification
+
+All twelve Save Tools deltas round-tripped against the three supported engine
+variants. Disposable 747 and 748 runtime smoke tests exercised selection,
+cancellation, deletion, recovery, stale selection and current-save protection.
+The Windows installer completed on disposable 747 and 748 projector copies.
+The current save remains protected because Flash cannot reliably detect
+cross-process ownership. No player save was deleted.

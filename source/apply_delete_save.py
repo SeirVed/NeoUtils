@@ -149,6 +149,8 @@ def apply(text):
     replace('''         this.panelOpen = false;''',
             '''         this.deleteCandidate = null;
          this.panelOpen = false;''')
+    text = re.sub(r'(private static const BUILD:String = "[^"\n]*NeoUtils )0\.2\.\d+(")',
+                  r'\g<1>0.2.14\2', text)
     return text
 
 if __name__ == "__main__":
