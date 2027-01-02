@@ -32,25 +32,33 @@ def apply(text):
          this.drawManager();
       }
 
+      private function sameDeleteSnapshot(a:Object, b:Object) : Boolean
+      {
+         if(a === b) return true;
+         if(a == null || b == null || String(a.label) != String(b.label)) return false;
+         var x:ByteArray = a.bytes as ByteArray;
+         var y:ByteArray = b.bytes as ByteArray;
+         if(x == null || y == null || x.length != y.length) return false;
+         for(var i:uint = 0; i < x.length; i++) if(x[i] != y[i]) return false;
+         return true;
+      }
+
       private function confirmDeleteSave(event:MouseEvent) : void
       {
          if(this.busy || this.deleteCandidate == null || this.selected <= 0) return;
          var store:SharedObject = this.snapshotStore();
          var previous:Array = store.data.entries as Array;
          if(previous == null || this.selected > previous.length ||
-            previous[this.selected-1] !== this.deleteCandidate)
+            !this.sameDeleteSnapshot(previous[this.selected-1],this.deleteCandidate))
          {
             this.deleteCandidate = null;
-            this.notice = DataHandler.NSETextGet("neoutils.saves.deleteFailed","Could not delete this save.");
+            this.notice = "Selection changed. Select the snapshot again.";
             this.drawManager();
             return;
          }
-         var oldRecovery:Array = store.data.deletedEntries as Array;
-         var recovery:Array = oldRecovery == null ? [] : oldRecovery.concat();
          var updated:Array = previous.concat();
-         recovery.push(updated.splice(this.selected-1,1)[0]);
+         updated.splice(this.selected-1,1);
          store.data.entries = updated;
-         store.data.deletedEntries = recovery;
          this.busy = true;
          this.deleteCandidate = null;
          var finish:Function = function(ok:Boolean):void
@@ -59,15 +67,14 @@ def apply(text):
             if(!ok)
             {
                store.data.entries = previous;
-               store.data.deletedEntries = oldRecovery;
             }
             else
             {
                selected = 0;
                first = 0;
             }
-            notice = ok ? DataHandler.NSETextGet("neoutils.saves.deleted","Snapshot moved to recovery.") :
-               DataHandler.NSETextGet("neoutils.saves.deleteFailed","Could not delete this save.");
+            notice = ok ? DataHandler.NSETextGet("neoutils.saves.deleted","Snapshot deleted.") :
+               DataHandler.NSETextGet("neoutils.saves.deleteFailed","Flash could not save the deletion. Snapshot retained.");
             drawManager();
          };
          try
@@ -128,14 +135,14 @@ def apply(text):
             this.managerText(DataHandler.NSETextGet("neoutils.saves.confirmDelete","Delete snapshot? ") + String(this.deleteCandidate.label) +
                (this.deleteCandidate.createdWith == null ? "" : " " + new Date(this.deleteCandidate.createdWith.savedAt).toLocaleString()),
                x+left,y+height-112,width-left-12,32,22);
-            this.managerButton(DataHandler.NSETextGet("neoutils.saves.delete","Delete save"),x+left,y+height-76,102,this.confirmDeleteSave);
-            this.managerButton(DataHandler.NSETextGet("neoutils.common.back","Back"),x+left+110,y+height-76,80,this.cancelDeleteSave);
+            this.managerButton(DataHandler.NSETextGet("neoutils.saves.delete","Delete save"),width >= 740 ? x+width-114 : x+12,y+height-76,102,this.confirmDeleteSave);
+            this.managerButton(DataHandler.NSETextGet("neoutils.common.back","Back"),width >= 740 ? x+width-202 : x+122,y+height-76,80,this.cancelDeleteSave);
          }
          else if(!this.busy)
          {
             this.managerButton(DataHandler.NSETextGet("neoutils.saves.import","Import Save File"),x+left+198,y+height-76,159,this.chooseImportFile);
             if(this.selected > 0 && this.selected <= entries.length)
-               this.managerButton(DataHandler.NSETextGet("neoutils.saves.delete","Delete save"),x+left,y+height-111,102,this.requestDeleteSave);
+               this.managerButton(DataHandler.NSETextGet("neoutils.saves.delete","Delete save"),width >= 740 ? x+width-114 : x+12,y+height-76,102,this.requestDeleteSave);
             var recovery:Array = this.snapshotStore().data.deletedEntries as Array;
             if(recovery != null && recovery.length > 0)
                this.managerButton(DataHandler.NSETextGet("neoutils.saves.recover","Recover deleted"),x+left+110,y+height-111,145,this.recoverDeletedSave);
@@ -150,7 +157,7 @@ def apply(text):
             '''         this.deleteCandidate = null;
          this.panelOpen = false;''')
     text = re.sub(r'(private static const BUILD:String = "[^"\n]*NeoUtils )0\.2\.\d+(")',
-                  r'\g<1>0.2.14\2', text)
+                  r'\g<1>0.2.15\2', text)
     return text
 
 if __name__ == "__main__":

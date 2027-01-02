@@ -1,5 +1,11 @@
 # Changelog
 
+## NeoUtils v0.2.15 for Windows
+
+- Fix archived snapshot deletion by removing the selected snapshot from storage after confirmation. Existing recovery entries remain available.
+- Move Delete save to the action row and validate the selected snapshot before deletion. The current save remains protected.
+
+
 ## NeoUtils v0.2.14 for Windows
 
 - Add Delete save for archived snapshots, with confirmation and recovery. The current save remains protected.

@@ -645,8 +645,8 @@
   ],
   "saves.delete": ["Delete save", "Eliminar partida"],
   "saves.confirmDelete": ["Delete snapshot? ", "¿Eliminar copia? "],
-  "saves.deleted": ["Snapshot moved to recovery.", "Copia movida a recuperación."],
-  "saves.deleteFailed": ["Could not delete this save.", "No se pudo eliminar esta partida."],
+  "saves.deleted": ["Snapshot deleted.", "Copia eliminada."],
+  "saves.deleteFailed": ["Flash could not save the deletion. Snapshot retained.", "Flash no pudo guardar la eliminación. Se conserva la copia."],
   "saves.recover": ["Recover deleted", "Recuperar eliminada"],
   "saves.recovered": ["Snapshot recovered.", "Copia recuperada."],
   "saves.snapshot": [

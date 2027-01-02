@@ -23,9 +23,11 @@ MENU = """
 class DeleteSavePatchTests(unittest.TestCase):
     def test_patch_and_localization(self):
         result = apply(MENU)
-        self.assertIn("previous[this.selected-1] !== this.deleteCandidate", result)
+        self.assertIn("sameDeleteSnapshot(previous[this.selected-1],this.deleteCandidate)", result)
+        self.assertIn("Selection changed. Select the snapshot again.", result)
         self.assertIn("updated.splice(this.selected-1,1)", result)
-        self.assertIn("store.data.deletedEntries = oldRecovery", result)
+        self.assertNotIn("recovery.push(updated.splice", result)
+        self.assertIn("store.data.entries = previous", result)
         self.assertIn("this.selected > 0 && this.selected <= entries.length", result)
         self.assertIn("this.deleteCandidate = null", result)
         ui = json.loads((ROOT / "source/localization/ui.json").read_text("utf-8-sig"))
